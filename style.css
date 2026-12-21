@@ -141,12 +141,9 @@ h2 { font-size: clamp(2.65rem, 4.6vw, 4.35rem); line-height: 1.01; }
 .method .eyebrow { color: var(--lime); }
 .method .eyebrow span { background: var(--lime); }
 .method p:not(.eyebrow) { color: #d1ded2; }
-.method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin-top: 36px; }
-.method-subheading { margin-top: 28px; font-size: 1.3rem; }
-.method-subheading + .method-grid { margin-top: 14px; }
+.alignment-note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 15px 32px; margin-top: 23px; padding-top: 21px; border-top: 1px solid #4a6257; }
 .method-card { overflow: hidden; border: 1px solid #4a6257; border-radius: 9px; background: #233e34; }
 .method-card img { width: 100%; height: auto; aspect-ratio: 2.45; background: #132820; }
-.method-card img.object-image { object-fit: contain; padding: 7px; }
 .object-repair-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
 .object-repair-grid .method-card img { aspect-ratio: 1; object-fit: contain; background: #e7e9df; }
 .object-repair-grid .method-card img.repair-object-image { padding: 6px; }
@@ -155,8 +152,6 @@ h2 { font-size: clamp(2.65rem, 4.6vw, 4.35rem); line-height: 1.01; }
 .method-card-copy { padding: 18px 20px 22px; }
 h3 { font-size: 1.19rem; line-height: 1.3; }
 .method-card-copy p { margin-top: 8px; font-size: .93rem; }
-.surface-note { margin-top: 19px; font-size: .93rem; }
-.surface-note strong { color: var(--white); }
 
 .results { padding-block: 75px; }
 .results .section-intro > p:last-child { color: var(--muted); }
@@ -204,7 +199,7 @@ h3 { font-size: 1.19rem; line-height: 1.3; }
     .header-inner { min-height: 64px; }
     .wordmark-detail { display: none; }
     nav { gap: 8px 14px; font-size: .84rem; }
-    .hero, .section-intro, .workflow-branches, .drawing-demo, .brush-grid, .method-grid, .result-grid, .scene-stages, .abstract-grid { grid-template-columns: 1fr; }
+    .hero, .section-intro, .workflow-branches, .drawing-demo, .brush-grid, .result-grid, .scene-stages, .abstract-grid, .alignment-note { grid-template-columns: 1fr; }
     .object-repair-grid { grid-template-columns: 1fr; }
     .hero { padding-block: 34px 36px; gap: 24px; }
     h1 { font-size: clamp(2.8rem, 11vw, 4.45rem); }
@@ -212,7 +207,7 @@ h3 { font-size: 1.19rem; line-height: 1.3; }
     .lede { margin-top: 18px; }
     .hero-actions { margin-top: 19px; }
     .section-intro > p:last-child { margin-top: 15px; padding-bottom: 0; }
-    .brush-grid, .method-grid, .result-grid { margin-top: 22px; gap: 17px; }
+    .brush-grid, .result-grid { margin-top: 22px; gap: 17px; }
     .method-card img { aspect-ratio: 1.95; }
     .footer-inner { align-items: flex-start; flex-direction: column; }
 }

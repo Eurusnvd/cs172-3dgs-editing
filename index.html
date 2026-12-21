@@ -168,23 +168,9 @@
                         <div class="method-card-copy"><h3>4. Reconstruct and reinsert</h3><p>Generate a 3D asset with Tripo, align it, and replace the original selection.</p></div>
                     </article>
                 </div>
-                <p class="surface-note">Recorded left armchair repair workflow, from object selection through image completion and in-scene integration.</p>
-                <h3 class="method-subheading">Direct Tripo generation and geometric alignment</h3>
-                <div class="method-grid">
-                    <article class="method-card">
-                        <img class="object-image" src="assets/chair-input.webp" width="400" height="400" alt="Transparent rendering of the selected right armchair used as Tripo input.">
-                        <div class="method-card-copy">
-                            <h3>Generate with Tripo</h3>
-                            <p>Render the selected Gaussians against a transparent background and use this isolated image to generate a 3D candidate with Tripo.</p>
-                        </div>
-                    </article>
-                    <article class="method-card">
-                        <img class="object-image" src="assets/chair-after.webp" width="428" height="342" alt="Aligned Tripo candidate for the right armchair, rendered from the input view.">
-                        <div class="method-card-copy">
-                            <h3>Align and replace</h3>
-                            <p>Search for a matching pose, fit the silhouette, and use depth correspondences to estimate a similarity transform (Sim(3)). Review the candidate, then confirm to replace the selected Gaussians.</p>
-                        </div>
-                    </article>
+                <div class="alignment-note">
+                    <h3>Geometric alignment</h3>
+                    <p>Search for a matching pose, fit the silhouette, and use depth correspondences to estimate the generated object's scale, rotation, and translation as a similarity transform (Sim(3)). Preview the candidate in the original scene and confirm the replacement of the selected Gaussians.</p>
                 </div>
             </div>
         </section>
@@ -254,8 +240,8 @@
         <section class="results wrap" id="results" aria-labelledby="results-title">
             <div class="section-intro">
                 <p class="eyebrow"><span aria-hidden="true"></span> Results</p>
-                <h2 id="results-title">A closer look at<br> the replacement</h2>
-                <p>Inspect the isolated right armchair before and after generation, then switch to a nearby camera to check the fitted candidate.</p>
+                <h2 id="results-title">Alignment and local repair experiments</h2>
+                <p>Explore additional recorded tests of object registration and Gaussian integration. The right armchair experiment uses direct Tripo generation from a partial object capture.</p>
             </div>
             <div class="result-grid">
                 <figure class="result-viewer">
@@ -270,13 +256,14 @@
                     <figcaption id="chair-caption" aria-live="polite">Generated candidate after alignment, viewed from the original camera.</figcaption>
                 </figure>
                 <div class="run-details">
-                    <h3>Right armchair</h3>
+                    <h3>Right armchair · Direct generation</h3>
                     <dl>
                         <div><dt>Gaussians selected</dt><dd>37,170</dd></div>
                         <div><dt>Gaussians in the candidate</dt><dd>262,144</dd></div>
                         <div><dt>Server time to candidate</dt><dd>29.58 s</dd></div>
                     </dl>
                     <p>In this recorded Tripo run, application changed the state of the selected IDs and added the candidate as a new layer. The other 541,909 source Gaussians retained their attributes and selection state. The timing covers one server job, from capture through candidate preview.</p>
+                    <p class="result-note">The candidate retains visible geometric omissions, including the missing armrest. This experiment illustrates the need for image completion when the selected reference is severely incomplete.</p>
                 </div>
             </div>
             <div class="result-grid secondary-result">
