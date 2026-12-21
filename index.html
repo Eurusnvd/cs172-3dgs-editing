@@ -18,7 +18,8 @@
             <nav aria-label="Project sections">
                 <a href="#workflow">Overview</a>
                 <a href="#brush">Brush</a>
-                <a href="#method">Completion</a>
+                <a href="#method">Object Repair</a>
+                <a href="#scene-completion">Scene Repair</a>
                 <a href="#results">Results</a>
                 <a href="#abstract">Abstract</a>
             </nav>
@@ -59,16 +60,16 @@
             <div class="workflow-start"><strong>Input 3D Gaussian scene</strong><span>Capture or image-to-3D generation</span></div>
             <div class="workflow-branches">
                 <a class="workflow-route" href="#brush">
-                    <img src="assets/surface-paint.webp" width="520" height="512" alt="A Gaussian stroke on an imported sculpture.">
+                    <div class="workflow-repair-image"><img src="assets/fungus-tree-before.webp" width="720" height="624" alt="Tree stump before surface painting."><img src="assets/fungus-tree-after.webp" width="720" height="624" alt="Tree stump decorated with fungal Gaussian stamps."></div>
                     <div><h3>Create</h3><p>Paint new content using surface depth and reusable Gaussian brushes.</p><span>Surface painting ↗</span></div>
                 </a>
                 <a class="workflow-route" href="#selection">
-                    <img src="assets/brush-selection.webp" width="616" height="438" alt="Highlighted bench in a Gaussian scene.">
-                    <div><h3>Select &amp; complete</h3><p>Recover an object-level selection, generate a candidate, and register it in the original scene.</p><span>Object editing ↗</span></div>
+                    <div class="workflow-repair-image"><img src="assets/object-repair-before.webp" width="512" height="512" alt="Incomplete armchair captured from a Gaussian scene."><img src="assets/object-repair-imagegen.webp" width="740" height="740" alt="Completed armchair reference image."></div>
+                    <div><h3>Repair an object</h3><p>Recover an object-level selection, complete its appearance, generate a candidate, and register it in the original scene.</p><span>Object editing ↗</span></div>
                 </a>
-                <a class="workflow-route" href="#repair">
-                    <div class="workflow-repair-image"><img src="assets/plane-before.webp" width="256" height="256" alt="A synthetic planar surface with an internal missing region."><img src="assets/plane-after.webp" width="256" height="256" alt="The planar surface after adding a local Gaussian patch."></div>
-                    <div><h3>Repair</h3><p>Identify a small enclosed surface gap and add a depth-consistent local patch.</p><span>Surface completion ↗</span></div>
+                <a class="workflow-route" href="#scene-completion">
+                    <div class="workflow-repair-image"><img src="assets/scene-center-before.webp" width="850" height="900" alt="A room reconstruction with incomplete regions."><img src="assets/scene-center-after.webp" width="850" height="900" alt="The same scene after RGB-D Gaussian completion."></div>
+                    <div><h3>Complete a scene</h3><p>Infer missing appearance and depth, reconstruct Gaussian candidates, and fuse a local repair into the scene.</p><span>RGB-D scene completion ↗</span></div>
                 </a>
             </div>
             <div class="workflow-end"><strong>Edited Gaussian scene</strong><span>Review, confirm, undo, and export</span></div>
@@ -82,13 +83,24 @@
                     <p>Paint directly on imported objects in the web editor with Gaussian Paint. Use Brush Selection and Smart Segment to select existing Gaussians for editing.</p>
                 </div>
                 <div class="drawing-demo">
-                    <figure class="brush-step drawing-figure">
-                        <img src="assets/surface-paint.webp" width="520" height="512" alt="Orange Gaussian paint on the upper surface of the imported Clytie sculpture.">
-                        <figcaption>Gaussian Paint on the Clytie sculpture in the web editor</figcaption>
+                    <figure class="scene-viewer">
+                        <div class="result-options" id="create-options" role="group" aria-label="Tree stump camera views" hidden>
+                            <button type="button" data-create-view="front" aria-pressed="true">Front view</button>
+                            <button type="button" data-create-view="side" aria-pressed="false">Oblique view</button>
+                        </div>
+                        <div class="comparison create-comparison" id="create-comparison">
+                            <img class="comparison-image" id="create-after" src="assets/fungus-tree-after.webp" width="720" height="624" alt="The edited Gaussian tree stump with layers of fungi painted onto its surface.">
+                            <img class="comparison-image comparison-original" id="create-before" src="assets/fungus-tree-before.webp" width="720" height="624" alt="The original Gaussian tree stump from the same camera.">
+                            <span class="comparison-tag original-tag" aria-hidden="true">Original</span>
+                            <span class="comparison-tag edited-tag" aria-hidden="true">Painted</span>
+                            <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
+                            <input class="comparison-control" type="range" min="0" max="100" value="50" aria-label="Original tree stump image reveal" hidden>
+                        </div>
+                        <figcaption id="create-caption" aria-live="polite">Front view · Gaussian brush editing, matched camera renders</figcaption>
                     </figure>
                     <div class="drawing-copy">
-                        <h3>Paint on an imported surface</h3>
-                        <p>Gaussian Paint uses scene depth to place a brush stroke on the visible surface in 3D. The editor adds new colored Gaussians along the stroke in a separate layer. Custom brushes can place imported Gaussian assets as stamps along the stroke.</p>
+                        <h3>Paint fungi onto a scanned tree stump</h3>
+                        <p>Gaussian Paint uses scene depth to place a brush stroke directly on the visible surface in 3D. The custom brush repeats an imported fungal Gaussian asset along the stroke. Each stamp contributes new 3D Gaussians to the scene, creating a layered surface detail visible from different viewpoints.</p>
                     </div>
                 </div>
                 <div class="drawing-demo builder-demo">
@@ -96,10 +108,16 @@
                         <h3>Build a custom brush</h3>
                         <p>Our HTML Brush Package Builder accepts PLY assets, lets us set the attachment point, orientation, and spacing, and previews how the stamps repeat along a stroke. It exports a brush ZIP that the web editor can import.</p>
                     </div>
-                    <figure class="brush-step builder-figure">
-                        <img src="assets/brush-builder.webp" width="860" height="651" alt="Brush Package Builder showing a flower input image, PLY asset controls, and a point preview for placing the pivot.">
-                        <figcaption>Brush Package Builder · PLY input and pivot preview</figcaption>
-                    </figure>
+                    <div class="asset-pair">
+                        <figure class="brush-step">
+                            <img src="assets/fungus-brush-input.webp" width="850" height="607" alt="Reference image of a bracket fungus against a magenta background.">
+                            <figcaption><strong>Brush input</strong><span>Reference image of the fungal asset.</span></figcaption>
+                        </figure>
+                        <figure class="brush-step">
+                            <img src="assets/fungus-brush-render.webp" width="720" height="510" alt="Rendered Gaussian model of the fungus used as the custom brush.">
+                            <figcaption><strong>3D brush asset</strong><span>Render of the imported fungal PLY.</span></figcaption>
+                        </figure>
+                    </div>
                 </div>
                 <div class="selection-intro" id="selection">
                     <h3>Select existing Gaussians</h3>
@@ -128,10 +146,30 @@
         <section class="method" id="method" aria-labelledby="method-title">
             <div class="wrap">
                 <div class="section-intro">
-                    <p class="eyebrow"><span aria-hidden="true"></span> Object completion workflow</p>
-                    <h2 id="method-title">Bring a new object<br> into the scene</h2>
-                    <p>Pass the Smart Segment selection to Local Completion. The same selection provides the Tripo input and defines the Gaussians that are replaced on confirmation.</p>
+                    <p class="eyebrow"><span aria-hidden="true"></span> Object-level repair</p>
+                    <h2 id="method-title">Repair an incomplete object in place</h2>
+                    <p>Use Smart Segment to isolate damaged geometry. Complete the object's visual reference with image generation, reconstruct it with Tripo, and register the new Gaussians back into the original scene.</p>
                 </div>
+                <div class="object-repair-grid">
+                    <article class="method-card">
+                        <img src="assets/object-repair-selected.webp" width="984" height="840" alt="The left armchair highlighted in yellow in the original Gaussian room.">
+                        <div class="method-card-copy"><h3>1. Select the object</h3><p>Isolate the left armchair with object-level Gaussian segmentation.</p></div>
+                    </article>
+                    <article class="method-card">
+                        <img class="repair-object-image" src="assets/object-repair-before.webp" width="512" height="512" alt="Original isolated armchair with blurry and incomplete geometry.">
+                        <div class="method-card-copy"><h3>2. Capture the reference</h3><p>Render the selected Gaussians with a transparent background.</p></div>
+                    </article>
+                    <article class="method-card">
+                        <img class="repair-object-image" src="assets/object-repair-imagegen.webp" width="740" height="740" alt="Armchair reference after image generation completion, including the cushion and upholstery.">
+                        <div class="method-card-copy"><h3>3. Complete the image</h3><p>Use GPT Image to complete the visible form and details of the isolated object.</p></div>
+                    </article>
+                    <article class="method-card">
+                        <img src="assets/object-repair-local.webp" width="849" height="900" alt="The completed left armchair placed back in the Gaussian room near the original table.">
+                        <div class="method-card-copy"><h3>4. Reconstruct and reinsert</h3><p>Generate a 3D asset with Tripo, align it, and replace the original selection.</p></div>
+                    </article>
+                </div>
+                <p class="surface-note">Recorded left armchair repair workflow, from object selection through image completion and in-scene integration.</p>
+                <h3 class="method-subheading">Direct Tripo generation and geometric alignment</h3>
                 <div class="method-grid">
                     <article class="method-card">
                         <img class="object-image" src="assets/chair-input.webp" width="400" height="400" alt="Transparent rendering of the selected right armchair used as Tripo input.">
@@ -151,6 +189,68 @@
             </div>
         </section>
 
+        <section class="scene-section" id="scene-completion" aria-labelledby="scene-title">
+            <div class="wrap">
+                <div class="section-intro">
+                    <p class="eyebrow"><span aria-hidden="true"></span> Scene-level completion</p>
+                    <h2 id="scene-title">Recover missing regions of a scene</h2>
+                    <p>A single-image Gaussian reconstruction may reveal gaps as the camera moves. Our RGB-D repair experiment uses the existing scene as a geometric reference, completes a target view, and reconstructs a local Gaussian addition.</p>
+                </div>
+                <div class="result-grid scene-grid">
+                    <figure class="scene-viewer">
+                        <div class="result-options" id="scene-options" role="group" aria-label="Scene completion camera views" hidden>
+                            <button type="button" data-scene-view="left" aria-pressed="false">Left</button>
+                            <button type="button" data-scene-view="center" aria-pressed="true">Center</button>
+                            <button type="button" data-scene-view="right" aria-pressed="false">Right</button>
+                        </div>
+                        <div class="comparison scene-comparison" id="scene-comparison">
+                            <img class="comparison-image" id="scene-after" src="assets/scene-center-after.webp" width="850" height="900" alt="The fused room reconstruction from the center camera.">
+                            <img class="comparison-image comparison-original" id="scene-before" src="assets/scene-center-before.webp" width="850" height="900" alt="The original room reconstruction from the center camera.">
+                            <span class="comparison-tag original-tag" aria-hidden="true">Original</span>
+                            <span class="comparison-tag edited-tag" aria-hidden="true">Fused repair</span>
+                            <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
+                            <input class="comparison-control" type="range" min="0" max="100" value="50" aria-label="Original scene image reveal" hidden>
+                        </div>
+                        <figcaption id="scene-caption" aria-live="polite">Center camera · Recorded Gaussian renders</figcaption>
+                    </figure>
+                    <div class="run-details">
+                        <h3>RGB-D guided Gaussian fusion</h3>
+                        <p>Render RGB, continuous alpha, and surface depth from the original scene using a fixed camera. Use FLUX to complete the appearance and LDCM to infer missing depth, conditioned on the observed geometry. Run SHARP with the completed RGB-D pair and camera parameters, filter the resulting candidate Gaussians, and append the accepted repair to the original scene.</p>
+                        <dl>
+                            <div><dt>Original Gaussians retained</dt><dd>584,797</dd></div>
+                            <div><dt>New Gaussians added</dt><dd>208,783</dd></div>
+                            <div><dt id="scene-metric-label">Low-coverage area · Center</dt><dd id="scene-metric">15.96% → 0.02%</dd></div>
+                        </dl>
+                        <p class="result-note">Measured at matched cameras using alpha &lt; 0.5. The original Gaussian attributes were retained. Inferred geometry is a hypothesis, and some source artifacts remain.</p>
+                    </div>
+                </div>
+                <div class="scene-stages">
+                    <figure class="brush-step">
+                        <img src="assets/scene-rgb.webp" width="850" height="900" alt="FLUX-completed RGB reference of the room.">
+                        <figcaption><strong>RGB completion</strong><span>Fill missing visual content in the target image.</span></figcaption>
+                    </figure>
+                    <figure class="brush-step">
+                        <img src="assets/scene-depth.webp" width="850" height="900" alt="Completed depth map of the same room, shown in pseudocolor.">
+                        <figcaption><strong>Depth completion</strong><span>Predict missing depth while anchoring the observed geometry.</span></figcaption>
+                    </figure>
+                    <figure class="brush-step">
+                        <img src="assets/scene-candidate.webp" width="850" height="900" alt="Standalone 3D Gaussian reconstruction from the completed RGB and depth.">
+                        <figcaption><strong>RGB-D reconstruction</strong><span>Generate Gaussian geometry with depth-conditioned SHARP before filtering and fusion.</span></figcaption>
+                    </figure>
+                </div>
+                <div class="result-grid secondary-result">
+                    <figure class="brush-step">
+                        <img src="assets/object-repair-region.webp" width="1050" height="782" alt="Local neural fill tool with a rectangular region drawn over the damaged area of the Gaussian room.">
+                        <figcaption>Recorded editor preview · Region selection for neural fill</figcaption>
+                    </figure>
+                    <div class="run-details">
+                        <h3>Interactive region repair</h3>
+                        <p>The local completion interface also supports selecting a damaged region directly. The RGB-alpha completion network predicts the missing appearance and coverage, followed by registration and integration into the source scene. A region can include background geometry and portions of multiple objects.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section class="results wrap" id="results" aria-labelledby="results-title">
             <div class="section-intro">
                 <p class="eyebrow"><span aria-hidden="true"></span> Results</p>
@@ -159,7 +259,7 @@
             </div>
             <div class="result-grid">
                 <figure class="result-viewer">
-                    <div class="result-options" aria-label="Armchair views" role="group" hidden>
+                    <div class="result-options" id="chair-options" aria-label="Armchair views" role="group" hidden>
                         <button type="button" data-view="before" aria-pressed="false">Original</button>
                         <button type="button" data-view="after" aria-pressed="true">Replacement</button>
                         <button type="button" data-view="side" aria-pressed="false">Nearby view</button>
@@ -224,7 +324,7 @@
                     <h2 id="abstract-title">Abstract</h2>
                     <a class="text-link" href="abstract.md" download>Download abstract <span aria-hidden="true">↓</span></a>
                 </div>
-                <p>We present a web toolkit for painting, editing, and completing 3D Gaussian Splatting scenes. Gaussian Paint uses scene depth to place new Gaussians or custom 3D stamps along strokes drawn directly on an imported object. A companion HTML tool builds reusable brush packages from PLY assets and previews their placement, orientation, and spacing. Smart Segment uses a brush stroke to prompt SAM, projects the resulting 2D mask onto Gaussian centers, and refines the 3D selection using approximate visibility and a local graph cut. For object completion, we render the selected Gaussians as a transparent image and use Tripo to generate a 3D candidate. We align the candidate using silhouette and depth cues, preview it from two views, and replace the selected Gaussians on confirmation. The edit supports undo. We demonstrate surface painting on an imported sculpture and the selection-to-replacement workflow on indoor objects.</p>
+                <p>We present a web toolkit for painting, editing, and completing 3D Gaussian Splatting scenes. Gaussian Paint uses scene depth to place new Gaussians or custom 3D stamps along strokes drawn directly on an imported object. A companion HTML tool builds reusable brush packages from PLY assets and previews their placement, orientation, and spacing. Smart Segment uses a brush stroke to prompt SAM, projects the resulting 2D mask onto Gaussian centers, and refines the 3D selection using approximate visibility and a local graph cut. For object completion, we render the selected Gaussians as a transparent image, optionally complete the image with GPT Image, and use Tripo to generate a 3D candidate. We align the candidate using silhouette and depth cues, preview it from two views, and replace the selected Gaussians on confirmation. The edit supports undo. For scene-level completion, we combine RGB restoration, depth completion, and depth-conditioned SHARP to reconstruct and fuse missing regions. We demonstrate custom fungal brush painting, armchair repair, and indoor-scene completion.</p>
             </div>
         </section>
     </main>
