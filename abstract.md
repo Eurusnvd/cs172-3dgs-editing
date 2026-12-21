@@ -1,0 +1,5 @@
+# Interactive Editing and Completion for 3D Gaussian Scenes
+
+**CS172 Computer Vision I · Final Project**
+
+We present a web toolkit for painting, editing, and completing 3D Gaussian Splatting scenes. Gaussian Paint uses scene depth to place new Gaussians or custom 3D stamps along strokes drawn directly on an imported object. A companion HTML tool builds reusable brush packages from PLY assets and previews their placement, orientation, and spacing. Smart Segment uses a brush stroke to prompt SAM, projects the resulting 2D mask onto Gaussian centers, and refines the 3D selection using approximate visibility and a local graph cut. For object completion, we render the selected Gaussians as a transparent image and use Tripo to generate a 3D candidate. We align the candidate using silhouette and depth cues, preview it from two views, and replace the selected Gaussians on confirmation. The edit supports undo. We demonstrate surface painting on an imported sculpture and the selection-to-replacement workflow on indoor objects.
