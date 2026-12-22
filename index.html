@@ -3,14 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Repair two armchairs and a table in one 3D Gaussian room. Compare object alignment and coverage from three cameras in this CS172 project.">
+    <meta name="description" content="Orbit a single-image SHARP scene. Compare Tripo furniture and RGB-D background repair from the same viewpoint in this CS172 project.">
     <meta name="theme-color" content="#f6f5ee">
     <title>Object-level repair in a 3D Gaussian room · CS172</title>
     <link rel="icon" href="assets/icon.png" type="image/png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=orbit1">
     <script src="assets/room/room-data.js" defer></script>
     <script src="site.js" defer></script>
-    <script src="room.js" defer></script>
+    <script src="orbit.js" defer></script>
+    <script src="room.js?v=orbit1" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,17 +32,24 @@
         <section class="room-demo wrap" id="workflow" aria-labelledby="project-title">
             <div class="room-intro">
                 <h1 id="project-title">Repair a 3D room, <em>object by object</em></h1>
-                <p>In this single-image 3D Gaussian reconstruction, the upholstery is blurry and the table blends into the floor. Rebuild the furniture while keeping both books in place.</p>
+                <p>SHARP reconstructs this room from one photo. Move to the side to see where colors stretch and gaps appear. Compare the original with rebuilt furniture and a completed background.</p>
             </div>
             <div class="demo-layout">
                 <figure class="room-viewer">
                     <div class="comparison" id="room-comparison">
                         <img id="room-after" class="comparison-image" src="assets/room/room-7-center.webp" width="1350" height="900" alt="The two armchairs and draped table after repair." fetchpriority="high">
                         <img id="room-before" class="comparison-image comparison-original" src="assets/room/room-0-center.webp" width="1350" height="900" alt="Original 3D Gaussian room from the center camera.">
-                        <span class="comparison-tag original-tag" aria-hidden="true">Original</span>
+                        <canvas id="room-canvas" tabindex="0" aria-label="3D Gaussian room. Drag or use arrow keys to orbit. Use plus and minus to zoom, Home to reset." hidden></canvas>
+                        <span class="comparison-tag original-tag" aria-hidden="true">SHARP</span>
                         <span class="comparison-tag edited-tag" aria-hidden="true">Repaired</span>
                         <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
-                        <input class="comparison-control" id="room-reveal" type="range" min="0" max="100" value="32" aria-label="Reveal original room" hidden>
+                        <input class="comparison-control" id="room-reveal" type="range" min="0" max="100" value="48" aria-label="Reveal original room" hidden>
+                        <div class="orbit-status" id="orbit-status" role="status">Loading 3D scene · 17.7 MB</div>
+                        <div class="orbit-status" id="angles" hidden></div>
+                    </div>
+                    <div class="orbit-tools" hidden>
+                        <span><strong>Drag to orbit</strong> · Scroll or pinch to zoom</span>
+                        <label><input id="rgbd" type="checkbox" checked> RGB-D background</label>
                     </div>
                     <figcaption>
                         <div class="room-switch" id="stage-options" role="group" aria-label="Repair stage">
@@ -53,7 +61,7 @@
                         </div>
                         <div class="room-switch" id="view-options" role="group" aria-label="Camera position">
                             <button type="button" data-camera="left">Left</button>
-                            <button type="button" data-camera="center" aria-pressed="true">Center</button>
+                            <button type="button" data-camera="center" aria-pressed="true">Front</button>
                             <button type="button" data-camera="right">Right</button>
                         </div>
                     </figcaption>
@@ -74,12 +82,18 @@
                         <input id="min-fit" type="range" min="70" max="95" step="1" value="70" aria-describedby="threshold-tip">
                         <small id="threshold-tip">Try 75% to see why the table stays in place.</small>
                     </div>
+                    <div id="inspect-options" class="room-switch" role="group" aria-label="Inspect a surface" hidden>
+                        <strong>Inspect a surface</strong>
+                        <button type="button" data-camera="arm">Armrest</button>
+                        <button type="button" data-camera="cloth">Tablecloth</button>
+                        <button type="button" data-camera="wall">Wall &amp; floor</button>
+                    </div>
                     <button type="button" class="run-button" id="play-repair">Play repair</button>
                     <p id="run-summary" role="status"></p>
                 </div>
             </div>
             <div class="viewer-note">
-                <span>Interactive replay of offline 3DGS renders. The browser applies your threshold to the recorded fits.</span>
+                <span id="viewer-info">The browser applies your threshold to recorded furniture fits.</span>
                 <a href="#results">Inspect the coverage check ↓</a>
             </div>
         </section>
@@ -130,7 +144,7 @@
 
         <section class="wrap verification" id="results" aria-labelledby="results-title">
             <div class="section-intro">
-                <p class="eyebrow"><span></span> Scene verification · Full room run</p>
+                <p class="eyebrow"><span></span> Scene verification · Furniture only</p>
                 <h2 id="results-title">What happened under the table?</h2>
                 <p>The table selection included part of the floor. Replacing it exposed a gap between the legs. The agent re-rendered the room, located newly exposed pixels and restored source Gaussians projecting into those gaps.</p>
             </div>
@@ -148,11 +162,23 @@
                 </figure>
                 <div class="run-details">
                     <h3>New gaps after replacement</h3>
-                    <p>Count pixels with original opacity above 0.90 that fall below 0.50 after the edit. Each measurement uses the full 828 × 1,035 frame.</p>
+                    <p>Count pixels with original opacity above 0.90 that fall below 0.50 after the edit. These fixed checks use the full 828 × 1,035 frame at the front and two nearby views (±8.3°), before adding the background.</p>
                     <dl id="gap-counts"></dl>
                     <p id="preservation"></p>
                     <p class="result-note">Coverage measures visible gaps. Thin table legs, cup edges and contacts with the floor still show artifacts. The three camera positions sample the same reconstruction.</p>
                     <a class="text-link" id="measurements" download="room-repair.json">Download measurements ↓</a>
+                </div>
+            </div>
+            <div class="background-method">
+                <div>
+                    <p class="eyebrow"><span></span> Background completion</p>
+                    <h2>What comes into view as you turn?</h2>
+                </div>
+                <div class="run-details">
+                    <p>At 30° to either side, look beyond the armrests. The floor and wall end where the original photo stopped. Two side views supply completed color from FLUX and depth from LDCM. We project their SHARP RGB-D Gaussians into the room, sample low-coverage regions near the floor and wall, and interpolate those colors on fitted room planes.</p>
+                    <p>The side views still miss the distant landscape. A separate plane carries the mountain colors visible through the original window. This approximation can flatten the view and leave seams at larger angles.</p>
+                    <p class="result-note">Toggle <strong>RGB-D background</strong> in the live viewer to isolate this layer, including the window. These fills approximate unseen colors and geometry. They have no ground-truth side photographs for comparison.</p>
+                    <a class="text-link" href="#workflow">Return to the room ↑</a>
                 </div>
             </div>
         </section>
@@ -405,7 +431,7 @@
                     <h2 id="abstract-title">Abstract</h2>
                     <a class="text-link" href="abstract.md" download>Download abstract <span aria-hidden="true">↓</span></a>
                 </div>
-                <p>We present a workflow for repairing individual objects in a 3D Gaussian Splatting scene reconstructed from one image. Smart Segment combines brush prompts, SAM masks and graph-based selection to isolate editable Gaussians. In a furnished room, we use saved selections for two armchairs and a table alongside previously completed image references and Tripo assets. A rule-based agent compares depth-based similarity alignment with a projective placement when needed, scores silhouettes and depth at three camera positions, and retains the original object if the fit is insufficient. After merging, the agent checks for newly exposed gaps and restores source Gaussians where coverage drops. We demonstrate how this feedback corrects a gap beneath the table and discuss residual artifacts at thin structures and contact boundaries.</p>
+                <p>We present a workflow for editing 3D Gaussian scenes reconstructed from a single image. SHARP can preserve the appearance of the input view while revealing stretched colors and missing surfaces as the camera moves. In one furnished room, we use Smart Segment selections and Tripo assets to rebuild two armchairs and a table. A rule-based agent evaluates candidate placements from three views, checks silhouette overlap and depth, and restores source Gaussians where replacement opens gaps. For the background, we sample completed RGB-D side views to extend the floor and wall. A separate plane approximates the distant view through the window. Our interactive viewer renders the original and repaired scenes from the same moving camera, so viewers can inspect both the recovered surfaces and the remaining artifacts.</p>
             </div>
         </section>
     </main>

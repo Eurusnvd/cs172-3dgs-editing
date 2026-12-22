@@ -1,16 +1,24 @@
-// Replay decisions over measured 3D fits. Each accepted subset has its own GPU renders.
+// Live scene masks and the recorded fallback share the same measured decisions.
 const room = document.querySelector('#room-comparison');
 const originalImage = document.querySelector('#room-before');
 const resultImage = document.querySelector('#room-after');
 const roomReveal = document.querySelector('#room-reveal');
 const stageOptions = document.querySelector('#stage-options');
 const cameraOptions = document.querySelector('#view-options');
+const inspectOptions = document.querySelector('#inspect-options');
 const objectOptions = document.querySelector('#object-options');
 const targets = [...document.querySelectorAll('#targets input')];
 const threshold = document.querySelector('#min-fit');
 const playButton = document.querySelector('#play-repair');
 const summary = document.querySelector('#run-summary');
 const stageCaption = document.querySelector('#stage-caption');
+const canvas = document.querySelector('#room-canvas');
+const rgbd = document.querySelector('#rgbd');
+const viewerInfo = document.querySelector('#viewer-info');
+const loading = document.querySelector('#orbit-status');
+const angles = document.querySelector('#angles');
+const orbitTools = document.querySelector('.orbit-tools');
+let live;
 const names = { 1: 'Left armchair', 2: 'Draped table', 4: 'Right armchair' };
 const methods = { robust_depth_sim3: 'Sim(3)', projective: 'Projective', projective_fallback: 'Fallback' };
 const stages = ['input', 'selection', 'first', 'room', 'compare'];
@@ -99,6 +107,14 @@ function setPlaying(value) {
 }
 
 function stageDescription(state) {
+    if (live) {
+        if (stage === 'input') return 'Single-image SHARP · Rotate to inspect the chair sides, the tablecloth and the edges of the room.';
+        if (stage === 'selection') return selected ? 'Yellow marks the selected source Gaussians. Look for overlap with the books and floor.' : 'Choose a piece of furniture to highlight.';
+        if (stage === 'first') return accepted ? 'First merge · Inspect the gap between the table legs before the coverage check.' : 'No furniture fits were accepted. The original room is shown.';
+        if (!accepted && !rgbd.checked) return 'Original room · No furniture or background changes are active.';
+        if (stage === 'compare') return 'Slide the divider over the armrests and tablecloth. Both sides share the same camera.';
+        return rgbd.checked ? 'Inspect the wall and floor behind the chairs. Switch off the background to see what the photo missed.' : 'Furniture only · Turn on RGB-D background to fill the edges of the room.';
+    }
     const gaps = state.gaps;
     const change = count(gaps[0][camera]) + ' → ' + count(gaps.at(-1)[camera]);
     const descriptions = {
@@ -121,31 +137,37 @@ async function showFrame() {
     if (stage === 'input') frame = original;
     if (stage === 'selection' && selected) frame = 'selection-' + selected;
     if (stage === 'first' && accepted) frame = 'first-' + accepted;
-    const compare = stage === 'compare' && accepted !== 0;
+    const compare = stage === 'compare' && (accepted !== 0 || (live && rgbd.checked));
     const path = key => 'assets/room/' + key + '-' + camera + '.webp';
     const urls = [path(frame)];
     if (compare) urls.push(path(original));
     markButton(stageOptions, stageOptions.querySelector('[data-stage="' + stage + '"]'));
-    markButton(cameraOptions, cameraOptions.querySelector('[data-camera="' + camera + '"]'));
-    room.setAttribute('aria-busy', 'true');
-    try {
-        await Promise.all(urls.map(url => {
-            const image = new Image();
-            image.src = url;
-            return image.decode();
-        }));
-    } catch {
-        if (version !== frameVersion) return;
-        setPlaying(false);
-        room.removeAttribute('aria-busy');
-        stageCaption.textContent = 'This render could not load. Select the camera again to retry.';
-        return;
+    for (const group of [cameraOptions,inspectOptions]) {
+        markButton(group, group.querySelector('[data-camera="' + camera + '"]'));
     }
-    if (version !== frameVersion) return;
-    resultImage.src = urls[0];
-    originalImage.src = path(original);
-    resultImage.alt = stage + ' stage of the room repair, ' + camera + ' camera.';
-    originalImage.alt = 'Original room, ' + camera + ' camera.';
+    if (live) {
+        live.set({stage:stages.indexOf(stage), accepted, selected, background:rgbd.checked});
+    } else {
+        room.setAttribute('aria-busy', 'true');
+        try {
+            await Promise.all(urls.map(url => {
+                const image = new Image();
+                image.src = url;
+                return image.decode();
+            }));
+        } catch {
+            if (version !== frameVersion) return;
+            setPlaying(false);
+            room.removeAttribute('aria-busy');
+            stageCaption.textContent = 'This render could not load. Select the camera again to retry.';
+            return;
+        }
+        if (version !== frameVersion) return;
+        resultImage.src = urls[0];
+        originalImage.src = path(original);
+        resultImage.alt = stage + ' stage of the room repair, ' + camera + ' camera.';
+        originalImage.alt = 'Original room, ' + camera + ' camera.';
+    }
     room.classList.toggle('single', !compare);
     roomReveal.hidden = !compare;
     room.removeAttribute('aria-busy');
@@ -154,6 +176,7 @@ async function showFrame() {
     const requested = targets.filter(input => input.checked).length;
     summary.textContent = requested ? repairs + ' of ' + requested + ' fits accepted · ' +
         count(state.retained) + ' original Gaussians retained in the final scene.' : 'All furniture is excluded.';
+    clearTimeout(timer);
     if (!playing) return;
     if (stage === 'compare') {
         setPlaying(false);
@@ -184,10 +207,15 @@ for (const button of stageOptions.querySelectorAll('button')) {
         showFrame();
     });
 }
-for (const button of cameraOptions.querySelectorAll('button')) {
+for (const button of document.querySelectorAll('button[data-camera]')) {
     button.addEventListener('click', () => {
         clearTimeout(timer);
+        if (live && (button.dataset.camera === 'wall' || camera === 'wall')) {
+            roomReveal.value = button.dataset.camera === 'wall' ? 21 : 48;
+            roomReveal.dispatchEvent(new Event('input'));
+        }
         camera = button.dataset.camera;
+        live?.preset(camera);
         showFrame();
     });
 }
@@ -202,7 +230,7 @@ for (const control of [...targets, threshold]) {
     control.addEventListener('input', () => {
         setPlaying(false);
         applyPolicy();
-        if (stage !== 'selection') stage = 'room';
+        if (stage !== 'selection' && stage !== 'compare') stage = 'room';
         showFrame();
     });
 }
@@ -217,11 +245,47 @@ for (const view of ['left', 'center', 'right']) {
     row.append(label, value);
     document.querySelector('#gap-counts').append(row);
 }
-document.querySelector('#preservation').textContent = 'The full repair retained ' +
+document.querySelector('#preservation').textContent = 'The furniture pass retained ' +
     count(fullRun.retained) + ' original Gaussians, including protected book regions and ' +
-    roomExperiment.shared + ' shared selection points. The exported room contains ' + count(fullRun.total) + ' Gaussians.';
+    roomExperiment.shared + ' shared selection points. This pass contains ' + count(fullRun.total) + ' Gaussians.';
 document.querySelector('#measurements').href = URL.createObjectURL(
     new Blob([JSON.stringify(roomExperiment, null, 2)], { type: 'application/json' })
 );
 applyPolicy();
 showFrame();
+
+rgbd.addEventListener('change', () => {
+    setPlaying(false);
+    if (stage !== 'compare') stage = 'room';
+    showFrame();
+});
+
+mountOrbit({
+    canvas,
+    divider:roomReveal,
+    ready(viewer,meta) {
+        live = viewer;
+        if (camera === 'center') camera = 'right';
+        else live.preset(camera);
+        loading.hidden = true;
+        angles.hidden = canvas.hidden = orbitTools.hidden = inspectOptions.hidden = false;
+        room.classList.add('live');
+        viewerInfo.textContent = 'Live 3DGS · Shift-drag to pan · Front to reset · ' +
+            count(meta.background) + ' background Gaussians. Fits were computed offline.';
+        showFrame();
+    },
+    changed() {
+        if (camera === 'custom') return;
+        camera = 'custom';
+        markButton(cameraOptions, null);
+        markButton(inspectOptions, null);
+    },
+    fail() {
+        live = null;
+        camera = 'center';
+        room.classList.remove('live');
+        loading.hidden = angles.hidden = canvas.hidden = orbitTools.hidden = inspectOptions.hidden = true;
+        viewerInfo.textContent = 'Live 3D is unavailable. Showing three recorded furniture views without the RGB-D layer.';
+        showFrame();
+    }
+});
