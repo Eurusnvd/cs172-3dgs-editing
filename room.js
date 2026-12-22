@@ -18,6 +18,39 @@ const viewerInfo = document.querySelector('#viewer-info');
 const loading = document.querySelector('#orbit-status');
 const angles = document.querySelector('#angles');
 const orbitTools = document.querySelector('.orbit-tools');
+const scenePicker = document.querySelector('#scene-picker');
+const tryStump = document.querySelector('#try-stump');
+tryStump.addEventListener('click',()=>scenePicker.querySelector('[data-scene="stump"]').click());
+const paintPanel = document.querySelector('#paint-panel');
+const agentPanel = document.querySelector('#repair-panel');
+const demoLayout = document.querySelector('.demo-layout');
+const paintShortcut = document.querySelector('#paint-shortcut');
+const sizeRange = document.querySelector('#brush-size');
+const exampleLayer = document.querySelector('#example-toggle input');
+const sceneInfo = {
+    room: {
+        intro: document.querySelector('#scene-intro').textContent,
+        guide: 'Try a flower on the upholstery. Paint places 3D splats on the visible surface. Choose Orbit to inspect the result.',
+        detail: ['#results','Inspect the coverage check ↓'], tags:['SHARP','Repaired']
+    },
+    stump: {
+        intro: 'Turn the scan through 360° to see where the fungi attach to the bark. Compare the original with 33 recorded stamps, or add your own.',
+        guide: 'Select Paint and drag across the bark. Choose Orbit to see the caps from the side. Hide the recorded strokes to work on the original scan.',
+        detail: ['#brush','How the brush was built ↓'], tags:['Scan','Painted']
+    },
+    window: {
+        intro: 'Look at the broken wall to the left of the window. Completed color and depth add new Gaussians in the gaps while retaining the original scene.',
+        guide: 'Inspect the repaired wall, then place a flower on it. View the room from either side to check the surface and any remaining gaps.',
+        detail: ['#scene-completion','Inspect RGB-D completion ↓'], tags:['SHARP','Completed']
+    }
+};
+let activeScene='room', painting=false, shape='flower', marks=0;
+const initialScene = new URLSearchParams(location.search).get('scene');
+if (initialScene==='window' || initialScene==='stump') {
+    loading.textContent='Loading '+(initialScene==='stump'?'tree stump':'window room')+'…';
+    room.classList.add('other-loading');
+    document.querySelector('#scene-intro').textContent=sceneInfo[initialScene].intro;
+}
 let live;
 const names = { 1: 'Left armchair', 2: 'Draped table', 4: 'Right armchair' };
 const methods = { robust_depth_sim3: 'Sim(3)', projective: 'Projective', projective_fallback: 'Fallback' };
@@ -107,11 +140,18 @@ function setPlaying(value) {
 }
 
 function stageDescription(state) {
+    if (painting) return 'Click or drag on a solid surface. Choose Orbit when you want to rotate the scene.';
+    if (activeScene!=='room') {
+        if (stage==='input') return 'Original scene · All added layers are hidden.';
+        if (!exampleLayer.checked && !marks) return 'Original scene · Enable the example layer or paint your own marks.';
+        if (stage==='compare') return 'Drag the divider to compare the same view. Rotate the scene to inspect the added surfaces.';
+        return activeScene==='stump' ? 'Rotate around the trunk to inspect the depth of each fungus.' : 'Inspect the wall, window frame and light on the floor from another angle.';
+    }
     if (live) {
         if (stage === 'input') return 'Single-image SHARP · Rotate to inspect the chair sides, the tablecloth and the edges of the room.';
         if (stage === 'selection') return selected ? 'Yellow marks the selected source Gaussians. Look for overlap with the books and floor.' : 'Choose a piece of furniture to highlight.';
         if (stage === 'first') return accepted ? 'First merge · Inspect the gap between the table legs before the coverage check.' : 'No furniture fits were accepted. The original room is shown.';
-        if (!accepted && !rgbd.checked) return 'Original room · No furniture or background changes are active.';
+        if (!accepted && !rgbd.checked && !marks) return 'Original room · No furniture or background changes are active.';
         if (stage === 'compare') return 'Slide the divider over the armrests and tablecloth. Both sides share the same camera.';
         return rgbd.checked ? 'Inspect the wall and floor behind the chairs. Switch off the background to see what the photo missed.' : 'Furniture only · Turn on RGB-D background to fill the edges of the room.';
     }
@@ -137,7 +177,9 @@ async function showFrame() {
     if (stage === 'input') frame = original;
     if (stage === 'selection' && selected) frame = 'selection-' + selected;
     if (stage === 'first' && accepted) frame = 'first-' + accepted;
-    const compare = stage === 'compare' && (accepted !== 0 || (live && rgbd.checked));
+    const isRoom = activeScene==='room';
+    const activeMask = isRoom ? accepted : Number(exampleLayer.checked);
+    const compare = stage === 'compare' && (activeMask || marks || (live && isRoom && rgbd.checked));
     const path = key => 'assets/room/' + key + '-' + camera + '.webp';
     const urls = [path(frame)];
     if (compare) urls.push(path(original));
@@ -146,7 +188,7 @@ async function showFrame() {
         markButton(group, group.querySelector('[data-camera="' + camera + '"]'));
     }
     if (live) {
-        live.set({stage:stages.indexOf(stage), accepted, selected, background:rgbd.checked});
+        live.set({stage:stages.indexOf(stage), accepted:activeMask, selected, background:rgbd.checked});
     } else {
         room.setAttribute('aria-busy', 'true');
         try {
@@ -203,6 +245,7 @@ playButton.addEventListener('click', () => {
 for (const button of stageOptions.querySelectorAll('button')) {
     button.addEventListener('click', () => {
         setPlaying(false);
+        setPen(false);
         stage = button.dataset.stage;
         showFrame();
     });
@@ -260,19 +303,122 @@ rgbd.addEventListener('change', () => {
     showFrame();
 });
 
+function setPen(enabled) {
+    painting=enabled;
+    markButton(document.querySelector('#brush-mode'),document.querySelector('#brush-mode [value="'+(enabled?'paint':'orbit')+'"]'));
+    markButton(document.querySelector('#brush-shape'),document.querySelector('#brush-shape [value="'+shape+'"]'));
+    paintShortcut.textContent=enabled?'Orbit scene':'Paint in 3D';
+    document.querySelector('#gesture-guide').textContent=enabled?'Click or drag to paint':'Drag to orbit · Scroll to zoom';
+    document.querySelector('#size-text').textContent=sizeRange.value+'%';
+    live?.tool(enabled?{brush:shape,size:sizeRange.valueAsNumber*.0028}:null);
+}
+
+function brushMode(enabled) {
+    setPlaying(false);
+    if (enabled) {
+        paintPanel.hidden=false;
+        agentPanel.hidden=true;
+        stage='room';
+    }
+    setPen(enabled);
+    showFrame();
+}
+paintShortcut.addEventListener('click',()=>brushMode(!painting));
+document.querySelector('#to-agent').addEventListener('click',()=>{
+    paintPanel.hidden=true;
+    agentPanel.hidden=false;
+    brushMode(false);
+});
+document.querySelectorAll('#brush-mode button').forEach(b=>{
+    b.addEventListener('click',()=>brushMode(b.value==='paint'));
+});
+document.querySelectorAll('#brush-shape button').forEach(b=>{
+    b.addEventListener('click',()=>{shape=b.value;brushMode(true);});
+});
+sizeRange.addEventListener('input',()=>setPen(painting));
+exampleLayer.addEventListener('change',()=>{
+    if (stage==='input') stage='room';
+    showFrame();
+});
+document.querySelector('#undo-mark').addEventListener('click',()=>live.edit('undo'));
+document.querySelector('#clear-marks').addEventListener('click',()=>live.edit('clear'));
+function pendingScene(value) {
+    demoLayout.classList.toggle('busy',value);
+    demoLayout.inert=value;
+    for (const button of scenePicker.querySelectorAll('button')) button.disabled=value;
+    loading.hidden=!value;
+    angles.hidden=value;
+}
+for (const button of scenePicker.querySelectorAll('button')) {
+    button.addEventListener('click',()=>{
+        if (!live || activeScene===button.dataset.scene) return;
+        setPlaying(false);
+        setPen(false);
+        pendingScene(true);
+        loading.textContent='Loading '+button.querySelector('span').firstChild.textContent+'…';
+        live.load(button.dataset.scene);
+    });
+}
+
+function sceneUI(name) {
+    room.classList.remove('other-loading');
+    activeScene=name;
+    const isRoom=name==='room';
+    const info=sceneInfo[name];
+    agentPanel.hidden=!isRoom;
+    paintPanel.hidden=isRoom;
+    document.querySelector('#example-toggle').hidden=isRoom;
+    document.querySelector('#example-toggle span').textContent=name==='stump'?'33 recorded fungus stamps':'RGB-D repair layer';
+    document.querySelector('#to-agent').hidden=!isRoom;
+    document.querySelector('#scene-intro').textContent=info.intro;
+    document.querySelector('#paint-guide').textContent=info.guide;
+    const link=document.querySelector('#scene-detail');
+    [link.href,link.textContent]=info.detail;
+    markButton(scenePicker,scenePicker.querySelector('[data-scene="'+name+'"]'));
+    const labels=room.querySelectorAll('.comparison-tag');
+    [labels[0].textContent,labels[1].textContent]=info.tags;
+    rgbd.closest('label').hidden=!isRoom;
+    for(const key of ['selection','first']) stageOptions.querySelector('[data-stage="'+key+'"]').hidden=!isRoom;
+    stageOptions.querySelector('[data-stage="room"]').textContent=isRoom?'Repaired':'Edited';
+    inspectOptions.hidden=!isRoom;
+    shape=name==='stump'?'fungus':'flower';
+    exampleLayer.checked=true;
+    sizeRange.value=100;
+    roomReveal.value=isRoom?48:name==='stump'?41:36;
+    roomReveal.dispatchEvent(new Event('input'));
+    stage='compare';
+    camera=isRoom?'right':'center';
+    setPen(false);
+}
+
 mountOrbit({
     canvas,
     divider:roomReveal,
-    ready(viewer,meta) {
+    ready(viewer,meta,name) {
         live = viewer;
-        if (camera === 'center') camera = 'right';
-        else live.preset(camera);
-        loading.hidden = true;
-        angles.hidden = canvas.hidden = orbitTools.hidden = inspectOptions.hidden = false;
+        sceneUI(name);
+        const url = new URL(location.href);
+        if (name==='room') url.searchParams.delete('scene');
+        else url.searchParams.set('scene',name);
+        history.replaceState(null,'',url);
+        pendingScene(false);
+        tryStump.hidden = scenePicker.hidden = canvas.hidden = orbitTools.hidden = false;
         room.classList.add('live');
-        viewerInfo.textContent = 'Live 3DGS · Shift-drag to pan · Front to reset · ' +
-            count(meta.background) + ' background Gaussians. Fits were computed offline.';
+        viewerInfo.textContent = name==='room' ? 'Live 3DGS · Shift-drag to pan · Front to reset · ' +
+            count(meta.background) + ' background Gaussians. Fits were computed offline.' :
+            name==='stump' ? 'Live 3DGS · 33 recorded placements with fewer splats per stamp for the web preview.' :
+            'Live 3DGS · '+count(meta.source)+' original Gaussians and '+count(meta.added)+' RGB-D additions.';
         showFrame();
+    },
+    painted(number,message) {
+        marks=number;
+        document.querySelector('#paint-status').textContent=message || number+' / 32 stamps added';
+        document.querySelector('#undo-mark').disabled=document.querySelector('#clear-marks').disabled=!marks;
+        if (live && !demoLayout.inert) showFrame();
+    },
+    loadFailed() {
+        pendingScene(false);
+        stageCaption.textContent='This scene could not load. Select it again to retry.';
     },
     changed() {
         if (camera === 'custom') return;
@@ -282,6 +428,9 @@ mountOrbit({
     },
     fail() {
         live = null;
+        pendingScene(false);
+        sceneUI('room');
+        tryStump.hidden=scenePicker.hidden=true;
         camera = 'center';
         room.classList.remove('live');
         loading.hidden = angles.hidden = canvas.hidden = orbitTools.hidden = inspectOptions.hidden = true;

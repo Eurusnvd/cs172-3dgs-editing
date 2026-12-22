@@ -26,6 +26,7 @@ void main() {
     bool removed = stage == 2 ? ((flags>>7) & accepted) != 0 :
                                 ((flags>>10) & (1<<accepted)) != 0;
     bool show = source ? !removed : (layer == 8 ? background && stage >= 3 : (layer & accepted) != 0);
+    if (layer == 15) show = stage >= 3;
     if (stage < 2) show = source;
     bool compare = stage == 4;
     gl_Position = vec4(2., 2., 2., 1.);
@@ -102,8 +103,10 @@ function createRenderer(canvas) {
     const uniform = name => gl.getUniformLocation(program,name);
     let instances = 0;
     return {
-        texture(data) {
-            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32UI,2048,data.length/8192,0,gl.RGBA_INTEGER,gl.UNSIGNED_INT,data);
+        texture(data,start) {
+            // Reserve 256 texture rows for 32 independently undoable brush stamps.
+            if (!start) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32UI,2048,data.length/8192+256,0,gl.RGBA_INTEGER,gl.UNSIGNED_INT,null);
+            gl.texSubImage2D(gl.TEXTURE_2D,0,0,start/1024,2048,data.length/8192,gl.RGBA_INTEGER,gl.UNSIGNED_INT,data);
             if (gl.getError()) throw Error('Scene upload failed');
         },
         sort(data) {
@@ -112,6 +115,8 @@ function createRenderer(canvas) {
             gl.uniform1f(uniform('spread'), Math.sqrt(data.stride));
         },
         draw(pose, mode) {
+            if (mode.scene==='stump' || mode.scene==='window') gl.clearColor(.94,.94,.9,1);
+            else gl.clearColor(.13,.13,.13,1);
             gl.viewport(0,0,canvas.width,canvas.height);
             gl.uniformMatrix3fv(uniform('view'),false,pose.view);
             gl.uniform3fv(uniform('offset'),pose.offset);
@@ -125,7 +130,7 @@ function createRenderer(canvas) {
     };
 }
 
-async function mountOrbit({canvas, divider, ready, changed, fail}) {
+async function mountOrbit({canvas, divider, ready, changed, painted, fail, loadFailed}) {
     let worker, observer, stopped = false;
     const events = new AbortController();
     const listen = (el, event, fn) => el.addEventListener(event, fn, {signal: events.signal, passive:false});
@@ -145,20 +150,23 @@ async function mountOrbit({canvas, divider, ready, changed, fail}) {
         if (!response.ok) throw Error('Missing room description');
         const meta = await response.json();
         if (stopped) return;
-        worker = new Worker('orbit-worker.js');
+        const scenes = await (await fetch('assets/scenes/manifest.json')).json();
+        scenes.room = meta;
+        worker = new Worker('orbit-worker.js?v=paint1');
         worker.onerror = fallback;
         let mode, pose, pending, frame, settle, loaded = false, sorting = false;
+        let current = 'room', loading = false, pen, lastStamp;
         const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
         let yaw, pitch, zoom, panX, panY;
         function draw() {
-            if (frame || !mode || stopped) return;
+            if (frame || !mode || stopped || loading) return;
             frame = requestAnimationFrame(() => {
                 frame = null;
-                if (!stopped) renderer.draw(pose,mode);
+                if (!stopped && !loading) renderer.draw(pose,mode);
             });
         }
         function requestOrder() {
-            if (!pending || sorting || stopped) return;
+            if (!pending || sorting || stopped || loading) return;
             sorting = true;
             worker.postMessage(pending);
             pending = null;
@@ -183,6 +191,17 @@ async function mountOrbit({canvas, divider, ready, changed, fail}) {
             pitch = name === 'center' ? Math.atan2(.28,3.04)*180/Math.PI : meta.pitch;
             zoom = name === 'center' ? 1.08 : 1;
             panX = panY = 0;
+            if (current==='stump') {
+                yaw = {left:-55,center:0,right:55}[name];
+                pitch = 12;
+                zoom = .84;
+                panY = -.15;
+            }
+            if (current==='window') {
+                yaw = {left:-8,center:0,right:8}[name];
+                pitch = 0;
+                zoom = 1.76;
+            }
             if (name === 'arm') [yaw,pitch,zoom,panX,panY] = [-45,8,1.48,.4,-.12];
             if (name === 'cloth') [yaw,pitch,zoom,panX,panY] = [42,11,1.81,.045,-.04];
             if (name === 'wall') [yaw,pitch,zoom,panX,panY] = [29,12,1.1,.70,0];
@@ -200,7 +219,9 @@ async function mountOrbit({canvas, divider, ready, changed, fail}) {
                 panX = clamp(panX+dx*3/canvas.clientWidth/zoom,-1.5,1.5);
                 panY = clamp(panY+dy*3/canvas.clientWidth/zoom,-.95,.95);
             } else {
-                yaw = clamp(yaw-dx*130/canvas.clientWidth,-78,78);
+                const move = yaw-dx*130/canvas.clientWidth;
+                const limit = current==='window' ? 30 : 78;
+                yaw = current==='stump' ? (move+540)%360-180 : clamp(move,-limit,limit);
                 pitch = clamp(pitch+dy*100/canvas.clientWidth,-22,54);
             }
             zoom = clamp(zoom * factor,.72,3.4);
@@ -208,14 +229,29 @@ async function mountOrbit({canvas, divider, ready, changed, fail}) {
             update(true);
         }
         const pointers = new Map();
+        function stamp(e) {
+            const box=canvas.getBoundingClientRect();
+            const spacing=Math.max(10,box.width*pen.size*zoom*.20);
+            if (lastStamp && Math.hypot(e.clientX-lastStamp.x,e.clientY-lastStamp.y)<spacing) return;
+            lastStamp={x:e.clientX,y:e.clientY};
+            const u=(e.clientX-box.left-box.width/2)/box.width;
+            const v=(e.clientY-box.top-box.height/2)/box.width;
+            worker.postMessage({action:'stamp',u,v,pose,mode,...pen});
+        }
         const distance = () => {
             const [p,q] = pointers.values();
             return Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);
         };
         listen(canvas,'contextmenu',e=>e.preventDefault());
         listen(canvas,'pointerdown',e=>{
+            if (loading) return;
             canvas.setPointerCapture(e.pointerId);
             pointers.set(e.pointerId,e);
+            if (pen && e.button===0 && !e.shiftKey) {
+                lastStamp=null;
+                stamp(e);
+                return;
+            }
             canvas.classList.add('dragging');
         });
         listen(canvas,'pointermove',e=>{
@@ -224,6 +260,10 @@ async function mountOrbit({canvas, divider, ready, changed, fail}) {
             const pinch = pointers.size === 2;
             const before = pinch ? distance() : 0;
             pointers.set(e.pointerId,e);
+            if (pen && !e.shiftKey && e.buttons!==2) {
+                if (pointers.size===1) stamp(e);
+                return;
+            }
             if (pinch) orbit(0,0,false,distance()/Math.max(1,before));
             else orbit(e.clientX-prev.clientX,e.clientY-prev.clientY,e.shiftKey || e.buttons === 2);
         });
@@ -257,24 +297,55 @@ async function mountOrbit({canvas, divider, ready, changed, fail}) {
         observer = new ResizeObserver(resize);
         observer.observe(canvas.parentElement);
         resize();
+        function load(scene) {
+            loading = true;
+            clearTimeout(settle);
+            pending = null;
+            worker.postMessage({scene,count:scenes[scene].count,
+                path:scene==='room' ? 'assets/room/orbit.bin' : 'assets/scenes/'+scene+'.bin'});
+        }
+        const api = {
+            load, preset,
+            set(next) {mode = {...next, scene:current, split:divider.valueAsNumber/100};draw();},
+            tool(next) {pen=next;canvas.classList.toggle('painting',!!pen);},
+            edit(action) {worker.postMessage({action});}
+        };
         worker.onmessage = ({data}) => {
             if (stopped) return;
-            if (data.error) return fallback(data.error);
+            if (data.error) {
+                if (!loaded) return fallback(data.error);
+                loading=false;
+                loadFailed();
+                return;
+            }
             if (data.texture) {
-                try { renderer.texture(data.texture); } catch (error) { return fallback(error); }
-                preset('right');
+                try { renderer.texture(data.texture,data.start); } catch (error) { return fallback(error); }
+                return;
+            }
+            if (data.loaded) {
+                current=data.loaded;
+                loaded=false;
+                loading=false;
+                preset(current==='room' ? 'right' : 'center');
+                return;
+            }
+            if (data.marks!==undefined) {
+                painted(data.marks,data.message);
+                if (!loading) update();
                 return;
             }
             sorting = false;
+            if (loading) return;
             renderer.sort(data);
             requestOrder();
             if (!loaded) {
                 loaded = true;
-                ready({preset, set(next) {mode = {...next, split:divider.valueAsNumber/100};draw();}},meta);
+                ready(api,scenes[current],current);
             }
             draw();
         };
-        worker.postMessage({count:meta.count});
+        const requested = new URLSearchParams(location.search).get('scene');
+        load(['stump','window'].includes(requested) ? requested : 'room');
     } catch (error) {
         fallback(error);
     }

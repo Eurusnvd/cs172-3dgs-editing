@@ -1,0 +1,23 @@
+{
+  "stump": {
+    "count": 857419,
+    "bytes": 10422295,
+    "stamps": 33,
+    "source": 587083,
+    "full": 5292173
+  },
+  "fungus": {
+    "count": 8192,
+    "bytes": 98650
+  },
+  "flower": {
+    "count": 8192,
+    "bytes": 93611
+  },
+  "window": {
+    "count": 793580,
+    "bytes": 10079190,
+    "source": 584797,
+    "added": 208783
+  }
+}

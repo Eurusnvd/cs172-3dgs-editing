@@ -3,15 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Orbit a single-image SHARP scene. Compare Tripo furniture and RGB-D background repair from the same viewpoint in this CS172 project.">
+    <meta name="description" content="Orbit three Gaussian scenes, compare Tripo furniture and RGB-D repairs, and paint on a scanned tree stump with 3D brushes in this CS172 project.">
     <meta name="theme-color" content="#f6f5ee">
-    <title>Object-level repair in a 3D Gaussian room · CS172</title>
+    <title>Repair and paint 3D Gaussian scenes · CS172</title>
     <link rel="icon" href="assets/icon.png" type="image/png">
-    <link rel="stylesheet" href="style.css?v=orbit1">
+    <link rel="stylesheet" href="style.css?v=paint1">
     <script src="assets/room/room-data.js" defer></script>
     <script src="site.js" defer></script>
-    <script src="orbit.js" defer></script>
-    <script src="room.js?v=orbit1" defer></script>
+    <script src="orbit.js?v=paint1" defer></script>
+    <script src="room.js?v=paint1" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,15 +31,20 @@
     <main id="main">
         <section class="room-demo wrap" id="workflow" aria-labelledby="project-title">
             <div class="room-intro">
-                <h1 id="project-title">Repair a 3D room, <em>object by object</em></h1>
-                <p>SHARP reconstructs this room from one photo. Move to the side to see where colors stretch and gaps appear. Compare the original with rebuilt furniture and a completed background.</p>
+                <h1 id="project-title">Repair and paint <em>3D Gaussian scenes</em></h1>
+                <p id="scene-intro">Orbit a room reconstructed from one photo. Inspect rebuilt furniture and the completed background, then place a flower on a surface with the 3D brush.</p>
+            </div>
+            <div class="scene-picker" id="scene-picker" role="group" aria-label="Choose a 3D scene" hidden>
+                <button type="button" data-scene="room" aria-pressed="true"><img src="assets/room/room-7-center.webp" alt=""><span>Living room<small>Object repair</small></span></button>
+                <button type="button" data-scene="stump" aria-pressed="false"><img src="assets/fungus-tree-after.webp" alt=""><span>Tree stump<small>Surface painting</small></span></button>
+                <button type="button" data-scene="window" aria-pressed="false"><img src="assets/scene-center-after.webp" alt=""><span>Window room<small>RGB-D completion</small></span></button>
             </div>
             <div class="demo-layout">
                 <figure class="room-viewer">
                     <div class="comparison" id="room-comparison">
                         <img id="room-after" class="comparison-image" src="assets/room/room-7-center.webp" width="1350" height="900" alt="The two armchairs and draped table after repair." fetchpriority="high">
                         <img id="room-before" class="comparison-image comparison-original" src="assets/room/room-0-center.webp" width="1350" height="900" alt="Original 3D Gaussian room from the center camera.">
-                        <canvas id="room-canvas" tabindex="0" aria-label="3D Gaussian room. Drag or use arrow keys to orbit. Use plus and minus to zoom, Home to reset." hidden></canvas>
+                        <canvas id="room-canvas" tabindex="0" aria-label="3D Gaussian scene. Use arrow keys to orbit, plus and minus to zoom, Home to reset." aria-describedby="gesture-guide" hidden></canvas>
                         <span class="comparison-tag original-tag" aria-hidden="true">SHARP</span>
                         <span class="comparison-tag edited-tag" aria-hidden="true">Repaired</span>
                         <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
@@ -48,7 +53,8 @@
                         <div class="orbit-status" id="angles" hidden></div>
                     </div>
                     <div class="orbit-tools" hidden>
-                        <span><strong>Drag to orbit</strong> · Scroll or pinch to zoom</span>
+                        <span id="gesture-guide"><strong>Drag to orbit</strong> · Scroll or pinch to zoom</span>
+                        <button type="button" id="paint-shortcut">Paint in 3D</button>
                         <label><input id="rgbd" type="checkbox" checked> RGB-D background</label>
                     </div>
                     <figcaption>
@@ -67,7 +73,7 @@
                     </figcaption>
                     <p id="stage-caption" aria-live="polite">Drag the divider to compare the same camera before and after repair.</p>
                 </figure>
-                <div class="agent-panel">
+                <div class="agent-panel" id="repair-panel">
                     <h2>Repair agent</h2>
                     <p class="agent-lede">Choose furniture to repair. The rule-based agent checks each fit from three views.</p>
                     <fieldset id="targets">
@@ -91,10 +97,33 @@
                     <button type="button" class="run-button" id="play-repair">Play repair</button>
                     <p id="run-summary" role="status"></p>
                 </div>
+                <div class="agent-panel paint-panel" id="paint-panel" hidden>
+                    <div class="paint-title"><h2>Surface brush</h2><button type="button" id="to-agent">Repair agent</button></div>
+                    <p class="agent-lede" id="paint-guide"></p>
+                    <label id="example-toggle"><input type="checkbox" checked><span></span></label>
+                    <div id="brush-mode" class="paint-buttons" role="group" aria-label="Canvas interaction">
+                        <button type="button" aria-pressed="true" value="orbit">Orbit</button>
+                        <button type="button" aria-pressed="false" value="paint">Paint</button>
+                    </div>
+                    <div id="brush-shape" class="paint-buttons" role="group" aria-label="3D brush model">
+                        <button type="button" value="fungus"><img src="assets/fungus-brush-render.webp" alt="">Fungus</button>
+                        <button type="button" value="flower"><img src="assets/scenes/flower.webp" alt="">Flower</button>
+                    </div>
+                    <div class="threshold">
+                        <label for="brush-size">Brush size</label><output for="brush-size" id="size-text"></output>
+                        <input id="brush-size" type="range" min="40" max="200" step="10" value="100">
+                    </div>
+                    <div class="paint-buttons">
+                        <button type="button" id="undo-mark" disabled>Undo stamp</button>
+                        <button type="button" id="clear-marks" disabled>Clear my marks</button>
+                    </div>
+                    <p id="paint-status" role="status"></p>
+                    <p class="paint-note">Your marks stay in this tab until reload. Each scene holds up to 32 new stamps.</p>
+                </div>
             </div>
             <div class="viewer-note">
                 <span id="viewer-info">The browser applies your threshold to recorded furniture fits.</span>
-                <a href="#results">Inspect the coverage check ↓</a>
+                <a id="scene-detail" href="#results">Inspect the coverage check ↓</a>
             </div>
         </section>
 
@@ -213,6 +242,8 @@
                             <div class="drawing-copy">
                                 <h3>Paint fungi onto a scanned tree stump</h3>
                                 <p>Gaussian Paint uses scene depth to place a brush stroke directly on the visible surface in 3D. The custom brush repeats an imported fungal Gaussian asset along the stroke. Each stamp contributes new 3D Gaussians to the scene, creating a layered surface detail visible from different viewpoints.</p>
+                                <p>The live viewer estimates a surface from the nearest cluster of Gaussian centers under the cursor. It rotates each stamp to follow that surface. Thin edges and gaps can give unreliable placement. Try rotating after a stroke to check the contact.</p>
+                                <a class="text-link" href="#workflow" id="try-stump" hidden>Try the tree stump brush ↑</a>
                             </div>
                         </div>
                         <div class="drawing-demo builder-demo">
@@ -431,7 +462,7 @@
                     <h2 id="abstract-title">Abstract</h2>
                     <a class="text-link" href="abstract.md" download>Download abstract <span aria-hidden="true">↓</span></a>
                 </div>
-                <p>We present a workflow for editing 3D Gaussian scenes reconstructed from a single image. SHARP can preserve the appearance of the input view while revealing stretched colors and missing surfaces as the camera moves. In one furnished room, we use Smart Segment selections and Tripo assets to rebuild two armchairs and a table. A rule-based agent evaluates candidate placements from three views, checks silhouette overlap and depth, and restores source Gaussians where replacement opens gaps. For the background, we sample completed RGB-D side views to extend the floor and wall. A separate plane approximates the distant view through the window. Our interactive viewer renders the original and repaired scenes from the same moving camera, so viewers can inspect both the recovered surfaces and the remaining artifacts.</p>
+                <p>We present a workflow for repairing and painting 3D Gaussian scenes. A room reconstructed from a single photo can look convincing from the input view, yet reveal missing surfaces and stretched colors when the camera moves. We use Smart Segment selections and Tripo assets to rebuild two armchairs and a table. A rule-based agent checks placement against silhouettes and depth across three views, then restores source Gaussians where replacement opens gaps. We extend the floor and wall using completed RGB-D views and approximate the distant landscape on a separate plane. In a second room, we examine how depth-guided completion fills gaps around a window. Finally, a surface brush places 3D Gaussian assets along a stroke. We demonstrate it on a scanned tree stump and let visitors paint on all three scenes, orbit the camera and compare edits from the same viewpoint.</p>
             </div>
         </section>
     </main>
