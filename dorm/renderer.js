@@ -10,6 +10,7 @@ uniform float focal;
 uniform vec2 principal;
 uniform bool comparing;
 uniform bool sideBackground;
+uniform int restoreMask;
 uniform float spread;
 uniform float split;
 uniform int stage;
@@ -27,12 +28,19 @@ void main() {
     int layer = flags & 15;
     bool source = layer == 0;
     bool removed = ((flags>>10)&2)!=0;
-    bool show = source ? (stage<2 || !removed) :
-      (layer==15 ? background && stage>=3 : layer==14 ? sideBackground && stage>=3 : stage>=4 && (layer&accepted)!=0);
-    bool compare = comparing && stage>=2;
+    bool restoredObject = layer>=9 && layer<=13 && (restoreMask & (1 << (layer-9)))!=0;
+    bool restoredBackground = layer==14 && sideBackground;
+    bool show = source ? (stage<5 || !removed) :
+      (restoredObject && stage>=2) || (restoredBackground && stage>=3) ||
+      (layer==15 && background && stage>=6) ||
+      (layer>0 && layer<=8 && stage>=7 && (layer&accepted)!=0);
+    bool compare = comparing && (stage==2 || stage==3 || stage>=5);
+    // The redesign is compared against the restored original, including its
+    // accepted object surfaces and background. The restoration itself uses SHARP.
+    bool showLeft = compare && (source || (stage>=5 && (restoredObject || restoredBackground)));
     gl_Position = vec4(2., 2., 2., 1.);
-    if (!show && !(compare && source)) return;
-    side = compare ? (source ? (show ? 0 : -1) : 1) : 0;
+    if (!show && !showLeft) return;
+    side = compare ? (showLeft ? (show ? 0 : -1) : 1) : 0;
     uvec4 p = texelFetch(records, at, 0);
     vec3 center = view * uintBitsToFloat(p.xyz) + offset;
     if (center.z <= .05) return;
@@ -40,7 +48,7 @@ void main() {
     vec2 pixel = focal * (slope+principal) + .5 * size;
     if (any(greaterThan(abs(pixel - .5*size), .65*size))) return;
     color = vec4(uvec4(p.w,p.w>>8u,p.w>>16u,p.w>>24u) & 255u) / 255.;
-    if (stage == 1 && ((flags>>4) & selected) != 0)
+    if ((stage == 1 || stage == 4) && source && ((flags>>4) & selected) != 0)
         color.rgb = mix(color.rgb,vec3(.90,1.,.2),.7);
     vec2 a = unpackHalf2x16(g.x), b = unpackHalf2x16(g.y), c = unpackHalf2x16(g.z);
     mat3 covariance = mat3(a.x,a.y,b.x, a.y,b.y,c.x, b.x,c.x,c.y);
@@ -126,6 +134,7 @@ function createRenderer(canvas) {
             gl.uniform2fv(uniform('principal'),pose.principal);
             gl.uniform1i(uniform('comparing'),mode.compare);
             gl.uniform1i(uniform('sideBackground'),mode.sideBackground);
+            gl.uniform1i(uniform('restoreMask'),mode.restoreMask);
             gl.uniform1f(uniform('split'),canvas.width * mode.split);
             for (const name of ['selected','accepted','stage','background']) gl.uniform1i(uniform(name),mode[name]);
             gl.clear(gl.COLOR_BUFFER_BIT);

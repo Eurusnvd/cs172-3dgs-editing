@@ -1,6 +1,6 @@
 {
-  "count": 2028084,
-  "bytes": 20912003,
+  "count": 2543199,
+  "bytes": 26497468,
   "source": 1179648,
   "selected": 12885,
   "removed": 18833,
@@ -8,31 +8,31 @@
   "coverage": [
     {
       "angle": -18,
-      "removed": 7514,
+      "removed": 6517,
       "filled": 0,
       "edited": 0
     },
     {
       "angle": -12,
-      "removed": 7963,
+      "removed": 7160,
       "filled": 0,
       "edited": 0
     },
     {
       "angle": 0,
-      "removed": 7479,
+      "removed": 7331,
       "filled": 0,
       "edited": 0
     },
     {
       "angle": 12,
-      "removed": 2383,
+      "removed": 2270,
       "filled": 0,
       "edited": 0
     },
     {
       "angle": 18,
-      "removed": 594,
+      "removed": 526,
       "filled": 0,
       "edited": 0
     }
@@ -1027,5 +1027,1325 @@
       "minimum_filled_fraction": 0.7,
       "accepted": true
     }
-  }
+  },
+  "restoration": {
+    "source": 1179648,
+    "source_retained": 1179648,
+    "total": 1750098,
+    "objects_added": 443395,
+    "background_added": 127055,
+    "neural_background": 118463,
+    "window_background": 8592,
+    "objects": [
+      {
+        "name": "chair",
+        "accepted": true,
+        "selected": 22809,
+        "generated": 259906,
+        "proposed": 145429,
+        "added": 145429,
+        "alignment": {
+          "silhouette_iou": 0.6952858118879526,
+          "silhouette_loss": 0.3059795137207747,
+          "in_plane_roll_degrees": -0.4948643500453359,
+          "scale": 1.5897753779963455,
+          "homography": [
+            [
+              0.5823666626000751,
+              0.00502706012058768,
+              51.04544939032162
+            ],
+            [
+              -0.00503003308152129,
+              0.5820224594290647,
+              455.88240605442485
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "alignment_method": "robust_depth_sim3",
+          "sim3": {
+            "anchor_count": 11865,
+            "inlier_count": 3189,
+            "median_relative_3d_error": 0.012317723206703431
+          },
+          "approximate": true
+        },
+        "chosen": {
+          "score": 0.5807842874373387,
+          "iou": 0.6808721506442021,
+          "depth_error": 0.03063371032476425,
+          "color_error": 0.1276848167181015,
+          "radial": 1.0,
+          "scale": 0.93
+        },
+        "front_mae": 0.00011450830061221495,
+        "front_strong_change_fraction": 0.00024237723593000145,
+        "views": [
+          {
+            "angle": -26,
+            "visible_added_pixels": 1441,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": -16,
+            "visible_added_pixels": 930,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 0,
+            "visible_added_pixels": 459,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 16,
+            "visible_added_pixels": 573,
+            "low_coverage_delta": 6
+          },
+          {
+            "angle": 26,
+            "visible_added_pixels": 669,
+            "low_coverage_delta": 118
+          }
+        ],
+        "candidates": [
+          {
+            "score": 0.5807842874373387,
+            "iou": 0.6808721506442021,
+            "depth_error": 0.03063371032476425,
+            "color_error": 0.1276848167181015,
+            "radial": 1.0,
+            "scale": 0.93
+          },
+          {
+            "score": 0.5735096324819107,
+            "iou": 0.6985469271081467,
+            "depth_error": 0.04571675881743431,
+            "color_error": 0.12972620129585266,
+            "radial": 1.04,
+            "scale": 0.93
+          },
+          {
+            "score": 0.5645503148057963,
+            "iou": 0.6873998626688029,
+            "depth_error": 0.04442474991083145,
+            "color_error": 0.12942487001419067,
+            "radial": 1.04,
+            "scale": 1.0
+          },
+          {
+            "score": 0.5577914721840047,
+            "iou": 0.6563598759048604,
+            "depth_error": 0.029486242681741714,
+            "color_error": 0.12847603857517242,
+            "radial": 1.0,
+            "scale": 1.0
+          },
+          {
+            "score": 0.5376385887450796,
+            "iou": 0.6622192939109427,
+            "depth_error": 0.04515565559267998,
+            "color_error": 0.13082914054393768,
+            "radial": 1.04,
+            "scale": 1.07
+          },
+          {
+            "score": 0.5315606096352706,
+            "iou": 0.6597081580723893,
+            "depth_error": 0.04825997352600098,
+            "color_error": 0.12732897698879242,
+            "radial": 0.96,
+            "scale": 0.93
+          },
+          {
+            "score": 0.5270274372595661,
+            "iou": 0.6261792452830188,
+            "depth_error": 0.029565732926130295,
+            "color_error": 0.12961658835411072,
+            "radial": 1.0,
+            "scale": 1.07
+          },
+          {
+            "score": 0.5023278200509524,
+            "iou": 0.6269459926965213,
+            "depth_error": 0.04557834565639496,
+            "color_error": 0.12923204898834229,
+            "radial": 0.96,
+            "scale": 1.0
+          },
+          {
+            "score": 0.4626181284542749,
+            "iou": 0.5838040600176523,
+            "depth_error": 0.04454607143998146,
+            "color_error": 0.12478054314851761,
+            "radial": 0.96,
+            "scale": 1.07
+          }
+        ],
+        "palette_corrected": 19265,
+        "thresholds": {
+          "min_iou": 0.6,
+          "max_depth_error": 0.08,
+          "max_color_error": 0.2
+        },
+        "job_id": "d45f3a7b19ab4fe682003e55fbcfa8ac",
+        "layer": 9,
+        "bit": 1
+      },
+      {
+        "name": "pillow",
+        "accepted": true,
+        "selected": 19339,
+        "generated": 258987,
+        "proposed": 62801,
+        "added": 62801,
+        "alignment": {
+          "silhouette_iou": 0.8455666923670008,
+          "silhouette_loss": 0.15585694100012604,
+          "in_plane_roll_degrees": -1.5918653277858552,
+          "scale": 0.9053669387016497,
+          "homography": [
+            [
+              0.458787591940026,
+              0.012719790628473858,
+              456.3187756389996
+            ],
+            [
+              -0.012749910042756937,
+              0.4577037871521304,
+              405.7815568648765
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "alignment_method": "robust_depth_sim3",
+          "sim3": {
+            "anchor_count": 12974,
+            "inlier_count": 8229,
+            "median_relative_3d_error": 0.0020416558259046353
+          },
+          "approximate": true
+        },
+        "chosen": {
+          "score": 0.8174328451963573,
+          "iou": 0.8447790706517606,
+          "depth_error": 0.0021598555613309145,
+          "color_error": 0.05972614139318466,
+          "radial": 1.0,
+          "scale": 1.0
+        },
+        "front_mae": 3.812815702985972e-05,
+        "front_strong_change_fraction": 7.479068994411473e-05,
+        "views": [
+          {
+            "angle": -26,
+            "visible_added_pixels": 260,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": -16,
+            "visible_added_pixels": 238,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 0,
+            "visible_added_pixels": 248,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 16,
+            "visible_added_pixels": 193,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 26,
+            "visible_added_pixels": 105,
+            "low_coverage_delta": 0
+          }
+        ],
+        "candidates": [
+          {
+            "score": 0.8174328451963573,
+            "iou": 0.8447790706517606,
+            "depth_error": 0.0021598555613309145,
+            "color_error": 0.05972614139318466,
+            "radial": 1.0,
+            "scale": 1.0
+          },
+          {
+            "score": 0.7927220472580303,
+            "iou": 0.8223334127551426,
+            "depth_error": 0.0020715510472655296,
+            "color_error": 0.06574220955371857,
+            "radial": 1.0,
+            "scale": 0.93
+          },
+          {
+            "score": 0.7907426044658779,
+            "iou": 0.8199928596929668,
+            "depth_error": 0.0026534181088209152,
+            "color_error": 0.06251196563243866,
+            "radial": 1.0,
+            "scale": 1.07
+          },
+          {
+            "score": 0.7436530625607529,
+            "iou": 0.8319725295688668,
+            "depth_error": 0.03980470448732376,
+            "color_error": 0.06157984957098961,
+            "radial": 0.96,
+            "scale": 0.93
+          },
+          {
+            "score": 0.723692136711831,
+            "iou": 0.8131184619734239,
+            "depth_error": 0.040818557143211365,
+            "color_error": 0.060291584581136703,
+            "radial": 0.96,
+            "scale": 1.0
+          },
+          {
+            "score": 0.7171035122350397,
+            "iou": 0.8060144346431436,
+            "depth_error": 0.04012304171919823,
+            "color_error": 0.06178513914346695,
+            "radial": 1.04,
+            "scale": 1.0
+          },
+          {
+            "score": 0.713993383162132,
+            "iou": 0.801349382810703,
+            "depth_error": 0.03906708210706711,
+            "color_error": 0.0621216706931591,
+            "radial": 1.04,
+            "scale": 1.07
+          },
+          {
+            "score": 0.6744260317580514,
+            "iou": 0.7675291812913232,
+            "depth_error": 0.04103986546397209,
+            "color_error": 0.06859841197729111,
+            "radial": 1.04,
+            "scale": 0.93
+          },
+          {
+            "score": 0.6666075091834256,
+            "iou": 0.7592365723128506,
+            "depth_error": 0.041630588471889496,
+            "color_error": 0.06505030393600464,
+            "radial": 0.96,
+            "scale": 1.07
+          }
+        ],
+        "palette_corrected": 0,
+        "thresholds": {
+          "min_iou": 0.6,
+          "max_depth_error": 0.08,
+          "max_color_error": 0.2
+        },
+        "job_id": "086564d339684e389eaa8b5e5cf2ddfa",
+        "layer": 10,
+        "bit": 2
+      },
+      {
+        "name": "study_lamp",
+        "accepted": false,
+        "selected": 2075,
+        "generated": 218500,
+        "proposed": 36022,
+        "added": 0,
+        "alignment": {
+          "silhouette_iou": 0.7395902181097158,
+          "silhouette_loss": 0.26234241026868904,
+          "in_plane_roll_degrees": 5.717067956986975,
+          "scale": 0.2235700491613052,
+          "homography": [
+            [
+              0.1687480597849886,
+              -0.020075941446299733,
+              33.86270320735122
+            ],
+            [
+              0.01689406659146512,
+              0.2005305323664121,
+              450.6181295004086
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "alignment_method": "robust_depth_sim3",
+          "sim3": {
+            "anchor_count": 10802,
+            "inlier_count": 2902,
+            "median_relative_3d_error": 0.004156209953870058
+          },
+          "approximate": true
+        },
+        "chosen": {
+          "score": 0.28898825205937784,
+          "iou": 0.45580808080808083,
+          "depth_error": 0.008585851639509201,
+          "color_error": 0.3827061653137207,
+          "radial": 1.0,
+          "scale": 0.93
+        },
+        "front_mae": 2.65605776803568e-05,
+        "front_strong_change_fraction": 7.756071549760047e-05,
+        "views": [
+          {
+            "angle": -26,
+            "visible_added_pixels": 0,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": -16,
+            "visible_added_pixels": 1,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 0,
+            "visible_added_pixels": 75,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 16,
+            "visible_added_pixels": 47,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 26,
+            "visible_added_pixels": 58,
+            "low_coverage_delta": 0
+          }
+        ],
+        "candidates": [
+          {
+            "score": 0.28898825205937784,
+            "iou": 0.45580808080808083,
+            "depth_error": 0.008585851639509201,
+            "color_error": 0.3827061653137207,
+            "radial": 1.0,
+            "scale": 0.93
+          },
+          {
+            "score": 0.27813602984393737,
+            "iou": 0.44688427299703265,
+            "depth_error": 0.009669673629105091,
+            "color_error": 0.38319191336631775,
+            "radial": 1.0,
+            "scale": 1.0
+          },
+          {
+            "score": 0.25433010672795575,
+            "iou": 0.4224185532854776,
+            "depth_error": 0.010448119603097439,
+            "color_error": 0.3784286379814148,
+            "radial": 1.0,
+            "scale": 1.07
+          },
+          {
+            "score": 0.2408838340236907,
+            "iou": 0.45225464190981435,
+            "depth_error": 0.03869549557566643,
+            "color_error": 0.37364503741264343,
+            "radial": 1.04,
+            "scale": 0.93
+          },
+          {
+            "score": 0.2366815546463276,
+            "iou": 0.4482758620689655,
+            "depth_error": 0.03697673976421356,
+            "color_error": 0.3810788094997406,
+            "radial": 1.04,
+            "scale": 1.0
+          },
+          {
+            "score": 0.2269997222682248,
+            "iou": 0.43577712609970676,
+            "depth_error": 0.035344041883945465,
+            "color_error": 0.380567342042923,
+            "radial": 1.04,
+            "scale": 1.07
+          },
+          {
+            "score": 0.225338776241636,
+            "iou": 0.4466788543570993,
+            "depth_error": 0.04301145300269127,
+            "color_error": 0.38130438327789307,
+            "radial": 0.96,
+            "scale": 0.93
+          },
+          {
+            "score": 0.20732084596556014,
+            "iou": 0.4299489506522972,
+            "depth_error": 0.04457418620586395,
+            "color_error": 0.37827351689338684,
+            "radial": 0.96,
+            "scale": 1.0
+          },
+          {
+            "score": 0.18485394608203948,
+            "iou": 0.40620073568050447,
+            "depth_error": 0.04580709710717201,
+            "color_error": 0.37013858556747437,
+            "radial": 0.96,
+            "scale": 1.07
+          }
+        ],
+        "palette_corrected": 0,
+        "thresholds": {
+          "min_iou": 0.6,
+          "max_depth_error": 0.08,
+          "max_color_error": 0.2
+        },
+        "job_id": "15663f7e43d8471cabd73cd63659f42b",
+        "layer": 11,
+        "bit": 4
+      },
+      {
+        "name": "bed",
+        "accepted": true,
+        "selected": 222129,
+        "generated": 257060,
+        "proposed": 165896,
+        "added": 165896,
+        "alignment": {
+          "silhouette_iou": 0.9492996124389889,
+          "silhouette_loss": 0.05581566030106209,
+          "in_plane_roll_degrees": -2.161443698665903,
+          "scale": 2.7367447382338788,
+          "homography": [
+            [
+              1.2301681019934454,
+              0.03850978313601771,
+              236.92896082085852
+            ],
+            [
+              -0.04642926872258331,
+              1.020337130693844,
+              511.8829949805492
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "alignment_method": "robust_depth_sim3",
+          "sim3": {
+            "anchor_count": 10315,
+            "inlier_count": 2772,
+            "median_relative_3d_error": 0.007717985646558458
+          },
+          "approximate": true
+        },
+        "chosen": {
+          "score": 0.8475310940062512,
+          "iou": 0.9402138788020122,
+          "depth_error": 0.022292081266641617,
+          "color_error": 0.1425386369228363,
+          "radial": 1.0,
+          "scale": 1.0
+        },
+        "front_mae": 0.0005168665666133165,
+        "front_strong_change_fraction": 0.0010761549275292064,
+        "views": [
+          {
+            "angle": -26,
+            "visible_added_pixels": 28367,
+            "low_coverage_delta": 15095
+          },
+          {
+            "angle": -16,
+            "visible_added_pixels": 16671,
+            "low_coverage_delta": 3825
+          },
+          {
+            "angle": 0,
+            "visible_added_pixels": 2830,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 16,
+            "visible_added_pixels": 13534,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 26,
+            "visible_added_pixels": 20368,
+            "low_coverage_delta": 0
+          }
+        ],
+        "candidates": [
+          {
+            "score": 0.8475310940062512,
+            "iou": 0.9402138788020122,
+            "depth_error": 0.022292081266641617,
+            "color_error": 0.1425386369228363,
+            "radial": 1.0,
+            "scale": 1.0
+          },
+          {
+            "score": 0.8251974338604592,
+            "iou": 0.9209542388035439,
+            "depth_error": 0.021554991602897644,
+            "color_error": 0.15317204594612122,
+            "radial": 1.0,
+            "scale": 0.93
+          },
+          {
+            "score": 0.8238446784370459,
+            "iou": 0.9256382656448401,
+            "depth_error": 0.024766620248556137,
+            "color_error": 0.15541748702526093,
+            "radial": 1.0,
+            "scale": 1.07
+          },
+          {
+            "score": 0.8119327251985922,
+            "iou": 0.927658075578536,
+            "depth_error": 0.03534792736172676,
+            "color_error": 0.14792166650295258,
+            "radial": 1.04,
+            "scale": 1.07
+          },
+          {
+            "score": 0.8050936600207427,
+            "iou": 0.9350489458083251,
+            "depth_error": 0.044313959777355194,
+            "color_error": 0.14763237535953522,
+            "radial": 0.96,
+            "scale": 0.93
+          },
+          {
+            "score": 0.8050621127184853,
+            "iou": 0.9213319515284523,
+            "depth_error": 0.03541057929396629,
+            "color_error": 0.14903227984905243,
+            "radial": 1.04,
+            "scale": 1.0
+          },
+          {
+            "score": 0.7999236373127234,
+            "iou": 0.9307509450138343,
+            "depth_error": 0.044063374400138855,
+            "color_error": 0.15081477165222168,
+            "radial": 0.96,
+            "scale": 1.0
+          },
+          {
+            "score": 0.772225767230938,
+            "iou": 0.8920036135673027,
+            "depth_error": 0.03600800782442093,
+            "color_error": 0.15541258454322815,
+            "radial": 1.04,
+            "scale": 0.93
+          },
+          {
+            "score": 0.7654289468274657,
+            "iou": 0.901359186981732,
+            "depth_error": 0.044261809438467026,
+            "color_error": 0.1627783626317978,
+            "radial": 0.96,
+            "scale": 1.07
+          }
+        ],
+        "palette_corrected": 0,
+        "thresholds": {
+          "min_iou": 0.6,
+          "max_depth_error": 0.08,
+          "max_color_error": 0.2
+        },
+        "job_id": "8b763a4baa6c437dbe755b58855b4817",
+        "layer": 12,
+        "bit": 8
+      },
+      {
+        "name": "desk",
+        "accepted": true,
+        "selected": 78897,
+        "generated": 248654,
+        "proposed": 69269,
+        "added": 69269,
+        "alignment": {
+          "silhouette_iou": 0.8424598777567287,
+          "silhouette_loss": 0.16520147318936107,
+          "in_plane_roll_degrees": -10.518516491344892,
+          "scale": 2.4836900745667827,
+          "homography": [
+            [
+              1.1080250776370542,
+              0.1768319217166325,
+              -206.3778753405671
+            ],
+            [
+              -0.20573071686412162,
+              0.95238186487334,
+              507.72671250571966
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "alignment_method": "robust_depth_sim3",
+          "sim3": {
+            "anchor_count": 10567,
+            "inlier_count": 2850,
+            "median_relative_3d_error": 0.0036073046462299983
+          },
+          "approximate": true
+        },
+        "chosen": {
+          "score": 0.8076847589062373,
+          "iou": 0.8613801127718608,
+          "depth_error": 0.007909629493951797,
+          "color_error": 0.1025998666882515,
+          "radial": 1.0,
+          "scale": 0.93
+        },
+        "front_mae": 0.00018546063802205026,
+        "front_strong_change_fraction": 0.0003919586158182309,
+        "views": [
+          {
+            "angle": -26,
+            "visible_added_pixels": 1707,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": -16,
+            "visible_added_pixels": 1747,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 0,
+            "visible_added_pixels": 1006,
+            "low_coverage_delta": 0
+          },
+          {
+            "angle": 16,
+            "visible_added_pixels": 4383,
+            "low_coverage_delta": 161
+          },
+          {
+            "angle": 26,
+            "visible_added_pixels": 6321,
+            "low_coverage_delta": 2870
+          }
+        ],
+        "candidates": [
+          {
+            "score": 0.8076847589062373,
+            "iou": 0.8613801127718608,
+            "depth_error": 0.007909629493951797,
+            "color_error": 0.1025998666882515,
+            "radial": 1.0,
+            "scale": 0.93
+          },
+          {
+            "score": 0.7700043832865953,
+            "iou": 0.8286426490155457,
+            "depth_error": 0.01007905974984169,
+            "color_error": 0.10627942532300949,
+            "radial": 1.0,
+            "scale": 1.0
+          },
+          {
+            "score": 0.7322828862204115,
+            "iou": 0.8460456821455519,
+            "depth_error": 0.04512226581573486,
+            "color_error": 0.1039179265499115,
+            "radial": 0.96,
+            "scale": 0.93
+          },
+          {
+            "score": 0.73068712209572,
+            "iou": 0.8381161317716995,
+            "depth_error": 0.04080338776111603,
+            "color_error": 0.10535897314548492,
+            "radial": 1.04,
+            "scale": 1.0
+          },
+          {
+            "score": 0.7243084630293628,
+            "iou": 0.8357512763066074,
+            "depth_error": 0.04338027164340019,
+            "color_error": 0.10508594661951065,
+            "radial": 1.04,
+            "scale": 0.93
+          },
+          {
+            "score": 0.7095081950874031,
+            "iou": 0.7729219953865708,
+            "depth_error": 0.012261421419680119,
+            "color_error": 0.10948881506919861,
+            "radial": 1.0,
+            "scale": 1.07
+          },
+          {
+            "score": 0.7004710296618215,
+            "iou": 0.8059847513663045,
+            "depth_error": 0.03851384297013283,
+            "color_error": 0.10972893238067627,
+            "radial": 1.04,
+            "scale": 1.07
+          },
+          {
+            "score": 0.6707437168771397,
+            "iou": 0.7898283433133733,
+            "depth_error": 0.047280777245759964,
+            "color_error": 0.10858845710754395,
+            "radial": 0.96,
+            "scale": 1.0
+          },
+          {
+            "score": 0.610671830955607,
+            "iou": 0.7332093991671624,
+            "depth_error": 0.04975873976945877,
+            "color_error": 0.10730896145105362,
+            "radial": 0.96,
+            "scale": 1.07
+          }
+        ],
+        "palette_corrected": 0,
+        "thresholds": {
+          "min_iou": 0.6,
+          "max_depth_error": 0.08,
+          "max_color_error": 0.2
+        },
+        "job_id": "f9cae89210db452eb555f5c22d0ac1f8",
+        "layer": 13,
+        "bit": 16
+      }
+    ],
+    "background_runs": [
+      {
+        "run": "new original dorm -26° RGB-D",
+        "count": 40569
+      },
+      {
+        "run": "new original dorm 26° RGB-D",
+        "count": 75669
+      },
+      {
+        "run": "previous same-dorm ±18° neural RGB-D",
+        "count": 2225,
+        "source": "prior runs outside the removed clothing region; rechecked against original room"
+      },
+      {
+        "run": "observed window texture projected behind the opening",
+        "count": 8592,
+        "source": "local geometric backing, sampled from the original photograph"
+      }
+    ],
+    "metrics": [
+      {
+        "angle": -30,
+        "sharp_low_alpha": 50780,
+        "restored_low_alpha": 9981,
+        "source_rgb_mae": 0.0027933791279792786,
+        "large_rgb_change_fraction": 0.008255612361114627
+      },
+      {
+        "angle": -26,
+        "sharp_low_alpha": 30245,
+        "restored_low_alpha": 2,
+        "source_rgb_mae": 0.0026703744661062956,
+        "large_rgb_change_fraction": 0.007470966003774835
+      },
+      {
+        "angle": -18,
+        "sharp_low_alpha": 10423,
+        "restored_low_alpha": 0,
+        "source_rgb_mae": 0.0029736394062638283,
+        "large_rgb_change_fraction": 0.007778202083949455
+      },
+      {
+        "angle": 0,
+        "sharp_low_alpha": 0,
+        "restored_low_alpha": 0,
+        "source_rgb_mae": 0.0007641938864253461,
+        "large_rgb_change_fraction": 0.0017852814692215536
+      },
+      {
+        "angle": 18,
+        "sharp_low_alpha": 10768,
+        "restored_low_alpha": 9,
+        "source_rgb_mae": 0.003593210130929947,
+        "large_rgb_change_fraction": 0.0131445569145019
+      },
+      {
+        "angle": 26,
+        "sharp_low_alpha": 40380,
+        "restored_low_alpha": 59,
+        "source_rgb_mae": 0.005540103185921907,
+        "large_rgb_change_fraction": 0.019905245367705233
+      },
+      {
+        "angle": 30,
+        "sharp_low_alpha": 58857,
+        "restored_low_alpha": 8487,
+        "source_rgb_mae": 0.005848813336342573,
+        "large_rgb_change_fraction": 0.02093801134657475
+      }
+    ],
+    "new_remote_status": "New original-view side candidates included."
+  },
+  "restoration_inventory": {
+    "chair": {
+      "box": [
+        134,
+        487,
+        276,
+        712
+      ],
+      "confidence": 0.4710458219051361,
+      "label": "black office chair black desk chair",
+      "proposals": [
+        {
+          "box": [
+            134,
+            487,
+            276,
+            712
+          ],
+          "confidence": 0.4710458219051361,
+          "label": "black office chair black desk chair"
+        },
+        {
+          "box": [
+            171,
+            486,
+            280,
+            663
+          ],
+          "confidence": 0.36300668120384216,
+          "label": "black office chair swivel chair"
+        },
+        {
+          "box": [
+            115,
+            464,
+            307,
+            734
+          ],
+          "confidence": 0.3487643003463745,
+          "label": "black office chair black desk chair"
+        },
+        {
+          "box": [
+            101,
+            452,
+            329,
+            752
+          ],
+          "confidence": 0.31833770871162415,
+          "label": "black office chair swivel chair black desk chair"
+        },
+        {
+          "box": [
+            151,
+            487,
+            273,
+            704
+          ],
+          "confidence": 0.2793596386909485,
+          "label": "swivel chair"
+        },
+        {
+          "box": [
+            194,
+            488,
+            277,
+            665
+          ],
+          "confidence": 0.23656995594501495,
+          "label": "swivel chair"
+        }
+      ]
+    },
+    "pillow": {
+      "box": [
+        491,
+        470,
+        674,
+        564
+      ],
+      "confidence": 0.584579586982727,
+      "label": "large gray pillow gray rectangular pillow",
+      "proposals": [
+        {
+          "box": [
+            491,
+            470,
+            674,
+            564
+          ],
+          "confidence": 0.584579586982727,
+          "label": "large gray pillow gray rectangular pillow"
+        },
+        {
+          "box": [
+            338,
+            507,
+            734,
+            975
+          ],
+          "confidence": 0.48921483755111694,
+          "label": "bed"
+        },
+        {
+          "box": [
+            491,
+            470,
+            674,
+            564
+          ],
+          "confidence": 0.3381586968898773,
+          "label": "large gray pillow gray pillow"
+        },
+        {
+          "box": [
+            462,
+            453,
+            702,
+            591
+          ],
+          "confidence": 0.26498815417289734,
+          "label": "large gray pillow"
+        }
+      ]
+    },
+    "study_lamp": {
+      "box": [
+        52,
+        474,
+        96,
+        549
+      ],
+      "confidence": 0.49581313133239746,
+      "label": "small white desk lamp white adjustable task lamp silver study lamp",
+      "proposals": [
+        {
+          "box": [
+            52,
+            474,
+            96,
+            549
+          ],
+          "confidence": 0.49581313133239746,
+          "label": "small white desk lamp white adjustable task lamp silver study lamp"
+        },
+        {
+          "box": [
+            44,
+            470,
+            102,
+            559
+          ],
+          "confidence": 0.35073259472846985,
+          "label": "small white desk lamp white adjustable task lamp silver study lamp"
+        },
+        {
+          "box": [
+            51,
+            474,
+            96,
+            550
+          ],
+          "confidence": 0.33521994948387146,
+          "label": "small white desk lamp task lamp study lamp"
+        },
+        {
+          "box": [
+            37,
+            466,
+            110,
+            565
+          ],
+          "confidence": 0.32830700278282166,
+          "label": "small white desk lamp white adjustable task lamp silver study lamp"
+        },
+        {
+          "box": [
+            46,
+            472,
+            100,
+            558
+          ],
+          "confidence": 0.27574315667152405,
+          "label": "white desk lamp task lamp study lamp"
+        },
+        {
+          "box": [
+            34,
+            462,
+            120,
+            570
+          ],
+          "confidence": 0.23144608736038208,
+          "label": "small white desk lamp silver study lamp"
+        },
+        {
+          "box": [
+            31,
+            460,
+            120,
+            573
+          ],
+          "confidence": 0.21563085913658142,
+          "label": "small white desk lamp study lamp"
+        }
+      ]
+    },
+    "bed": {
+      "box": [
+        337,
+        507,
+        735,
+        978
+      ],
+      "confidence": 0.5365542769432068,
+      "label": "bed bed",
+      "proposals": [
+        {
+          "box": [
+            337,
+            507,
+            735,
+            978
+          ],
+          "confidence": 0.5365542769432068,
+          "label": "bed bed"
+        },
+        {
+          "box": [
+            337,
+            510,
+            734,
+            977
+          ],
+          "confidence": 0.4609188139438629,
+          "label": "gray bed mattress"
+        },
+        {
+          "box": [
+            396,
+            555,
+            732,
+            876
+          ],
+          "confidence": 0.2679819166660309,
+          "label": "gray mattress"
+        },
+        {
+          "box": [
+            356,
+            536,
+            733,
+            897
+          ],
+          "confidence": 0.2638809382915497,
+          "label": "gray bed mattress"
+        },
+        {
+          "box": [
+            360,
+            843,
+            734,
+            979
+          ],
+          "confidence": 0.2572074234485626,
+          "label": "mattress"
+        }
+      ]
+    },
+    "desk": {
+      "box": [
+        1,
+        497,
+        247,
+        935
+      ],
+      "confidence": 0.6566318273544312,
+      "label": "wooden desk desk",
+      "proposals": [
+        {
+          "box": [
+            1,
+            497,
+            247,
+            935
+          ],
+          "confidence": 0.6566318273544312,
+          "label": "wooden desk desk"
+        },
+        {
+          "box": [
+            1,
+            499,
+            245,
+            935
+          ],
+          "confidence": 0.34402623772621155,
+          "label": "study desk"
+        },
+        {
+          "box": [
+            1,
+            499,
+            243,
+            673
+          ],
+          "confidence": 0.22033147513866425,
+          "label": "desk"
+        }
+      ]
+    },
+    "window": {
+      "box": [
+        270,
+        184,
+        518,
+        467
+      ],
+      "confidence": 0.47636735439300537,
+      "label": "window",
+      "proposals": [
+        {
+          "box": [
+            270,
+            184,
+            518,
+            467
+          ],
+          "confidence": 0.47636735439300537,
+          "label": "window"
+        },
+        {
+          "box": [
+            209,
+            150,
+            605,
+            498
+          ],
+          "confidence": 0.3800879418849945,
+          "label": "window window"
+        },
+        {
+          "box": [
+            268,
+            182,
+            520,
+            469
+          ],
+          "confidence": 0.3130772113800049,
+          "label": "window"
+        },
+        {
+          "box": [
+            211,
+            178,
+            311,
+            500
+          ],
+          "confidence": 0.2383531928062439,
+          "label": "curtains"
+        },
+        {
+          "box": [
+            497,
+            151,
+            608,
+            503
+          ],
+          "confidence": 0.23373429477214813,
+          "label": "curtains"
+        },
+        {
+          "box": [
+            223,
+            164,
+            541,
+            486
+          ],
+          "confidence": 0.2241833359003067,
+          "label": "window"
+        }
+      ]
+    },
+    "clothes": {
+      "box": [
+        437,
+        630,
+        588,
+        757
+      ],
+      "confidence": 0.5037444233894348,
+      "label": "black clothing dark shirt",
+      "proposals": [
+        {
+          "box": [
+            437,
+            630,
+            588,
+            757
+          ],
+          "confidence": 0.5037444233894348,
+          "label": "black clothing dark shirt"
+        },
+        {
+          "box": [
+            335,
+            519,
+            733,
+            967
+          ],
+          "confidence": 0.49003955721855164,
+          "label": "black clothes bed black"
+        },
+        {
+          "box": [
+            436,
+            631,
+            588,
+            757
+          ],
+          "confidence": 0.31400659680366516,
+          "label": "black clothes black clothing dark"
+        },
+        {
+          "box": [
+            422,
+            618,
+            603,
+            772
+          ],
+          "confidence": 0.2471712827682495,
+          "label": "black clothes black clothing"
+        },
+        {
+          "box": [
+            336,
+            530,
+            733,
+            963
+          ],
+          "confidence": 0.21021880209445953,
+          "label": "black clothing"
+        }
+      ]
+    }
+  },
+  "redesigned_total": 2524366
 }

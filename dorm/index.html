@@ -5,63 +5,89 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f5ee">
   <link rel="icon" href="../assets/icon.png">
-  <title>From a dorm photo to a personal 3D space · CS172</title>
-  <link rel="stylesheet" href="dorm.css">
-  <script src="renderer.js" defer></script>
-  <script src="demo.js" defer></script>
+  <title>Reconstruct a room, then make it your own · CS172</title>
+  <link rel="stylesheet" href="dorm.css?v=restore1">
+  <script src="renderer.js?v=restore1" defer></script>
+  <script src="demo.js?v=restore1" defer></script>
 </head>
 <body>
 <header><a href="../">← CS172 project</a><span>Computer Vision I · Final Project</span></header>
 <main>
   <section class="hero">
     <div>
-      <p class="eyebrow">Agent-assisted scene composition</p>
-      <h1>Make the room <em>your own.</em></h1>
-      <p>A dorm photographed from one viewpoint meets a colorful bedroom reference. The agent discovers décor, removes clutter, reconstructs assets and places them on the surfaces of the original room.</p>
+      <p class="eyebrow">Agent-assisted reconstruction and editing</p>
+      <h1>Reconstruct <em>your room.</em></h1>
+      <p id="hero-description">Begin with the original dorm photograph. Recover the room's missing surfaces while preserving its furniture, belongings, and observed appearance. Then explore a new arrangement.</p>
     </div>
     <div class="inputs">
-      <figure><img src="assets/dorm-photo.webp" alt="Original dorm photograph with study desk and bed"><figcaption><b>Target room</b><span>Layout and geometry</span></figcaption></figure>
-      <figure><img src="assets/reference-photo.webp" alt="Decorated bedroom reference with lamp and plush cushions"><figcaption><b>Style reference</b><span>Objects and accents</span></figcaption></figure>
-      <blockquote>“Bring the cozy accents into my dorm. Clear the bed and keep the furniture.”</blockquote>
+      <figure><img src="assets/dorm-photo.webp" alt="Original dorm photograph with study desk and bed"><figcaption><b>Input photograph</b><span>Original dorm</span></figcaption></figure>
+      <figure><img id="phase-photo" src="assets/front-restored.webp" alt="Reconstructed original dorm"><figcaption><b id="phase-photo-label">Restored original</b><span id="phase-photo-caption">Same objects and layout</span></figcaption></figure>
+      <blockquote id="phase-prompt">“Reconstruct my room, including the surfaces missing from the initial 3D model.”</blockquote>
     </div>
   </section>
+  <div class="phase-tabs" role="group" aria-label="Room workflow">
+    <button data-phase="restore" aria-pressed="true"><b>1.</b> Reconstruct the original room</button>
+    <button data-phase="edit" aria-pressed="false"><b>2.</b> Redesign with a reference</button>
+  </div>
   <section class="workspace" aria-label="Interactive 3D scene composition">
     <div class="view-panel">
       <div class="view-title"><b>Live Gaussian scene</b><span id="cam-readout">Front</span></div>
       <div id="viewport">
-        <img src="assets/furnished.webp" id="poster" alt="Furnished dorm preview">
+        <img src="assets/front-restored.webp" id="poster" alt="Restored dorm preview">
         <canvas tabindex="0" aria-label="Interactive dorm reconstruction. Drag to orbit and scroll to zoom." hidden></canvas>
         <div id="loading" role="status">Loading the 3D scene…</div>
-        <span id="original-tag" class="tag">Furnished</span><span id="edited-tag" class="tag right" hidden>Furnished</span>
+        <span id="original-tag" class="tag">Restored original</span><span id="edited-tag" class="tag right" hidden>Restored original</span>
         <div id="divider" role="slider" tabindex="0" aria-label="Compare original and edited" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48" hidden><span>‹ ›</span></div>
       </div>
       <div class="view-controls">
-        <div id="views" class="buttons"><button data-view="room">Full room</button><button data-view="desk">Desk</button><button data-view="bed">Bed</button><button data-view="floor">Floor</button></div>
-        <div id="angles" class="buttons"><button data-angle="-18">−18°</button><button data-angle="0">Front</button><button data-angle="18">+18°</button></div>
+        <div id="views" class="buttons"><button data-view="room">Full room</button><button data-view="desk">Desk / chair</button><button data-view="bed">Bed</button><button data-view="window">Window</button><button data-view="floor">Floor</button></div>
+        <div id="angles" class="buttons"><button data-angle="-26">−26°</button><button data-angle="0">Front</button><button data-angle="26">+26°</button></div>
       </div>
       <p class="hint">Drag to orbit · Scroll to zoom · Shift-drag to pan</p>
     </div>
     <aside class="agent">
       <p class="eyebrow">Agent execution · Saved run</p>
-      <h2>Redesign the dorm</h2>
-      <p>Explore each executed tool call. Choose a step or replay the workflow with the camera held in place.</p>
-      <div class="steps">
+      <h2 id="agent-heading">Recover the original</h2>
+      <p id="agent-lede">Restore missing surfaces using the objects already in the photograph. Choose a step or replay the executed workflow.</p>
+      <div class="steps" id="restore-steps">
         <button data-step="0"><span>1</span> Original SHARP</button>
         <button data-step="1"><span>2</span> Detect &amp; Smart Segment</button>
-        <button data-step="2"><span>3</span> Remove clutter</button>
-        <button data-step="3"><span>4</span> RGB-D completion</button>
-        <button data-step="4"><span>5</span> Tripo &amp; place décor</button>
+        <button data-step="2"><span>3</span> Rebuild original objects</button>
+        <button data-step="3"><span>4</span> Recover scene background</button>
       </div>
-      <fieldset><legend>Scene layers</legend>
+      <div class="steps" id="edit-steps" hidden>
+        <button data-step="4"><span>1</span> Select clothes</button>
+        <button data-step="5"><span>2</span> Remove clutter</button>
+        <button data-step="6"><span>3</span> RGB-D bed repair</button>
+        <button data-step="7"><span>4</span> Place reference décor</button>
+      </div>
+      <fieldset id="restore-controls"><legend>Original-room layers</legend>
+        <label class="toggle"><input type="checkbox" id="restore-background" checked> Background completion</label>
+        <div class="assets" id="restore-assets"></div>
+        <p class="boundary-note" id="kept-note"></p>
+      </fieldset>
+      <fieldset id="edit-controls" hidden><legend>Redesign layers</legend>
         <label class="toggle"><input type="checkbox" id="background" checked> Reconstructed bed surface</label>
-        <label class="toggle"><input type="checkbox" id="side-background" checked> Side-view background repair</label>
         <div class="assets" id="asset-list"></div>
       </fieldset>
       <div class="actions"><button id="compare">Compare</button><button id="play">Replay workflow</button></div>
       <p id="status" role="status">Loading executed results.</p>
+      <button id="next-phase" class="phase-next">Continue to redesign →</button>
     </aside>
   </section>
-  <section class="process">
+  <section id="restore-evidence" class="process">
+    <p class="eyebrow">Original-room reconstruction</p><h2>Preserve what is already there</h2>
+    <div class="front-pair"><figure><img src="assets/dorm-photo.webp" alt="Input dorm photograph"><figcaption>Input photograph</figcaption></figure><figure><img src="assets/front-restored.webp" alt="Rendered original room recovered using 3D Gaussians"><figcaption>Restored 3D scene from the input camera</figcaption></figure></div>
+    <div class="restoration-grid" id="restore-evidence-grid"></div>
+    <p class="hint" id="restore-summary"></p>
+  </section>
+  <section id="restore-verification" class="verification">
+    <div><p class="eyebrow">View consistency</p><h2>Original appearance stays in place</h2><p>All original source Gaussians are retained. Candidate objects must pass silhouette, depth and color checks. Background completion is tested from nearby views.</p><p id="restore-metric"></p><a href="assets/report.json" download>Download execution record ↓</a></div>
+    <table><thead><tr><th>View</th><th>SHARP gaps</th><th>Restored gaps</th></tr></thead><tbody id="restore-rows"></tbody></table>
+    <div class="side-pair"><figure><img src="assets/sharp-26.webp" alt="Original SHARP side view"><figcaption>SHARP · +26°</figcaption></figure><figure><img src="assets/restored-26.webp" alt="Restored original room side view"><figcaption>Restored · +26°</figcaption></figure></div>
+    <div class="side-pair"><figure><img src="assets/sharp--26.webp" alt="Original reconstruction at minus 26 degrees"><figcaption>SHARP · −26°</figcaption></figure><figure><img src="assets/restored--26.webp" alt="Restored room at minus 26 degrees"><figcaption>Restored · −26°</figcaption></figure></div>
+  </section>
+  <section class="process edit-evidence" hidden>
     <p class="eyebrow">The tools are connected</p><h2>Inspect the execution</h2>
     <div class="process-grid">
       <figure><img src="assets/dorm-detection.webp" alt="Object detector predictions in the dorm"><figcaption><b>Discover</b><span>Grounding DINO proposes object and furniture boxes from the two photos.</span></figcaption></figure>
@@ -70,12 +96,12 @@
       <figure><img src="assets/all-assets.webp" alt="Four newly generated Tripo models"><figcaption><b>Compose</b><span>Tripo creates new models. The agent chooses position, scale and orientation on estimated support surfaces.</span></figcaption></figure>
     </div>
   </section>
-  <section class="verification">
+  <section class="verification edit-evidence" hidden>
     <div><p class="eyebrow">Multi-view verification</p><h2>Check the room from the side</h2><p>Each row counts low-opacity pixels in the removed object's projected region. The camera positions sample the same reconstruction and contact remains approximate.</p><p id="verification-caption"></p><a href="assets/report.json" download>Download execution record ↓</a></div>
-    <table><thead><tr><th>View</th><th>Removed</th><th>Completed</th><th>Furnished</th></tr></thead><tbody></tbody></table>
+    <table><thead><tr><th>View</th><th>Removed</th><th>Completed</th><th>Furnished</th></tr></thead><tbody id="edit-rows"></tbody></table>
   </section>
-  <section class="verification scene-background">
-    <div><p class="eyebrow">Scene-level completion</p><h2>Repair the emerging background</h2><p>Two additional side views run the existing neural RGB-D pipeline. The agent adds valid Gaussians behind the original scene and checks that the source view stays consistent.</p><p id="side-metric"></p><a href="#viewport">Rotate and toggle the background ↑</a></div>
+  <section class="verification scene-background edit-evidence" hidden>
+    <div><p class="eyebrow">Earlier side-view experiment</p><h2>Recover the surrounding scene</h2><p>Two earlier views of the same dorm ran neural RGB-D completion. Their valid background patches were checked again against the original arrangement for the reconstruction stage.</p><p id="side-metric"></p><a href="#viewport">Rotate and compare the composed room ↑</a></div>
     <div class="side-pair"><figure><img src="assets/side-before.webp" alt="Missing areas along the bed and window before background completion"><figcaption>Before · −18°</figcaption></figure><figure><img src="assets/side-after.webp" alt="Same view after adding filtered RGB-D background Gaussians"><figcaption>After · −18°</figcaption></figure></div>
   </section>
   <footer>CS172 · Reconstructed and edited from two images. The rule-based agent uses detected categories and fitted support geometry, with fixed decoration preferences. Unseen surfaces, lighting and scale are estimates. Execution took place outside the browser. <a href="../">All project examples ↑</a></footer>
