@@ -1,0 +1,1031 @@
+{
+  "count": 2028084,
+  "bytes": 20912003,
+  "source": 1179648,
+  "selected": 12885,
+  "removed": 18833,
+  "rgbd": 47673,
+  "coverage": [
+    {
+      "angle": -18,
+      "removed": 7514,
+      "filled": 0,
+      "edited": 0
+    },
+    {
+      "angle": -12,
+      "removed": 7963,
+      "filled": 0,
+      "edited": 0
+    },
+    {
+      "angle": 0,
+      "removed": 7479,
+      "filled": 0,
+      "edited": 0
+    },
+    {
+      "angle": 12,
+      "removed": 2383,
+      "filled": 0,
+      "edited": 0
+    },
+    {
+      "angle": 18,
+      "removed": 594,
+      "filled": 0,
+      "edited": 0
+    }
+  ],
+  "operations": [
+    {
+      "name": "lamp",
+      "layer": 1,
+      "count": 164599,
+      "preview_count": 164599,
+      "pixel": [
+        171,
+        539
+      ],
+      "visibility": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "job_id": "c9d248fab7a94da998bdac3d5dc051f6"
+    },
+    {
+      "name": "panda",
+      "layer": 2,
+      "count": 228363,
+      "preview_count": 228363,
+      "pixel": [
+        564,
+        629
+      ],
+      "visibility": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "job_id": "1b34cdbecdf0473eac2007b57074b562"
+    },
+    {
+      "name": "donut",
+      "layer": 4,
+      "count": 109963,
+      "preview_count": 109963,
+      "pixel": [
+        292,
+        834
+      ],
+      "visibility": [
+        1.0,
+        1.0,
+        0.7671040299906279
+      ],
+      "job_id": "ebca390d9c36494fbe8c6b6820d44811"
+    },
+    {
+      "name": "flower",
+      "layer": 8,
+      "count": 242503,
+      "preview_count": 242503,
+      "pixel": [
+        520,
+        734
+      ],
+      "visibility": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "job_id": "16e72881065240feb9736f2eca50b1b5"
+    }
+  ],
+  "fx": 1.15537420125104,
+  "image": [
+    736,
+    981
+  ],
+  "refinement": {
+    "neural_runs": [
+      {
+        "run": "rgbd-crop",
+        "retained": 44641
+      },
+      {
+        "run": "rgbd",
+        "retained": 124
+      },
+      {
+        "run": "rgbd-side",
+        "retained": 2807
+      }
+    ],
+    "appearance": "Bed texture from opaque adjacent source pixels; neural patch geometry retained.",
+    "texture_offset_px": 125,
+    "depth_correction": "Clamp neural depths to within 6.5 cm of the estimated adjacent duvet support, along the source camera ray.",
+    "learned_gaussians": 47572,
+    "geometric_residual_gaussians": 101,
+    "residual_angles": [
+      -18,
+      -12,
+      0,
+      12,
+      18
+    ],
+    "total": 47673
+  },
+  "detector": {
+    "dorm": {
+      "clutter": {
+        "box": [
+          437,
+          631,
+          588,
+          757
+        ],
+        "confidence": 0.3107958734035492,
+        "label": "black clothes black clothing dark shirt black fabric",
+        "proposals": [
+          {
+            "box": [
+              334,
+              516,
+              733,
+              965
+            ],
+            "confidence": 0.4674735963344574,
+            "label": "black clothes black clothing"
+          },
+          {
+            "box": [
+              437,
+              631,
+              588,
+              757
+            ],
+            "confidence": 0.3107958734035492,
+            "label": "black clothes black clothing dark shirt black fabric"
+          },
+          {
+            "box": [
+              422,
+              618,
+              602,
+              771
+            ],
+            "confidence": 0.25969037413597107,
+            "label": "black clothes black clothing dark shirt black fabric"
+          },
+          {
+            "box": [
+              437,
+              632,
+              586,
+              755
+            ],
+            "confidence": 0.2326078861951828,
+            "label": "black clothing dark shirt"
+          },
+          {
+            "box": [
+              444,
+              639,
+              542,
+              730
+            ],
+            "confidence": 0.22129447758197784,
+            "label": "black fabric"
+          },
+          {
+            "box": [
+              440,
+              635,
+              580,
+              736
+            ],
+            "confidence": 0.21162676811218262,
+            "label": "clothing dark shirt black fabric"
+          }
+        ]
+      },
+      "bed": {
+        "box": [
+          337,
+          507,
+          735,
+          978
+        ],
+        "confidence": 0.5365542769432068,
+        "label": "bed bed",
+        "proposals": [
+          {
+            "box": [
+              337,
+              507,
+              735,
+              978
+            ],
+            "confidence": 0.5365542769432068,
+            "label": "bed bed"
+          },
+          {
+            "box": [
+              337,
+              510,
+              734,
+              977
+            ],
+            "confidence": 0.4609188139438629,
+            "label": "gray bed mattress"
+          },
+          {
+            "box": [
+              396,
+              555,
+              732,
+              876
+            ],
+            "confidence": 0.2679819166660309,
+            "label": "gray mattress"
+          },
+          {
+            "box": [
+              356,
+              536,
+              733,
+              897
+            ],
+            "confidence": 0.2638809382915497,
+            "label": "gray bed mattress"
+          },
+          {
+            "box": [
+              360,
+              843,
+              734,
+              979
+            ],
+            "confidence": 0.2572074234485626,
+            "label": "mattress"
+          }
+        ]
+      },
+      "desk": {
+        "box": [
+          1,
+          497,
+          247,
+          935
+        ],
+        "confidence": 0.5939757823944092,
+        "label": "wooden desk desk",
+        "proposals": [
+          {
+            "box": [
+              1,
+              497,
+              247,
+              935
+            ],
+            "confidence": 0.5939757823944092,
+            "label": "wooden desk desk"
+          },
+          {
+            "box": [
+              1,
+              499,
+              245,
+              934
+            ],
+            "confidence": 0.34781235456466675,
+            "label": "study desk table"
+          },
+          {
+            "box": [
+              1,
+              498,
+              243,
+              672
+            ],
+            "confidence": 0.248305082321167,
+            "label": "wooden desk study desk"
+          },
+          {
+            "box": [
+              116,
+              514,
+              194,
+              539
+            ],
+            "confidence": 0.2116410881280899,
+            "label": "study"
+          }
+        ]
+      },
+      "chair": {
+        "box": [
+          132,
+          487,
+          276,
+          713
+        ],
+        "confidence": 0.9516134858131409,
+        "label": "black office chair",
+        "proposals": [
+          {
+            "box": [
+              132,
+              487,
+              276,
+              713
+            ],
+            "confidence": 0.9516134858131409,
+            "label": "black office chair"
+          }
+        ]
+      },
+      "window": {
+        "box": [
+          270,
+          184,
+          518,
+          467
+        ],
+        "confidence": 0.47636735439300537,
+        "label": "window",
+        "proposals": [
+          {
+            "box": [
+              270,
+              184,
+              518,
+              467
+            ],
+            "confidence": 0.47636735439300537,
+            "label": "window"
+          },
+          {
+            "box": [
+              209,
+              150,
+              605,
+              498
+            ],
+            "confidence": 0.3800879418849945,
+            "label": "window window"
+          },
+          {
+            "box": [
+              268,
+              182,
+              520,
+              469
+            ],
+            "confidence": 0.3130772113800049,
+            "label": "window"
+          },
+          {
+            "box": [
+              211,
+              178,
+              311,
+              500
+            ],
+            "confidence": 0.2383531928062439,
+            "label": "curtains"
+          },
+          {
+            "box": [
+              497,
+              151,
+              608,
+              503
+            ],
+            "confidence": 0.23373429477214813,
+            "label": "curtains"
+          },
+          {
+            "box": [
+              223,
+              164,
+              541,
+              486
+            ],
+            "confidence": 0.2241833359003067,
+            "label": "window"
+          }
+        ]
+      },
+      "pillow": {
+        "box": [
+          490,
+          470,
+          675,
+          565
+        ],
+        "confidence": 0.7580474019050598,
+        "label": "gray pillow",
+        "proposals": [
+          {
+            "box": [
+              490,
+              470,
+              675,
+              565
+            ],
+            "confidence": 0.7580474019050598,
+            "label": "gray pillow"
+          }
+        ]
+      }
+    },
+    "reference": {
+      "lamp": {
+        "box": [
+          235,
+          743,
+          332,
+          910
+        ],
+        "confidence": 0.4753323793411255,
+        "label": "orange mushroom table lamp orange desk lamp small yellow lamp",
+        "proposals": [
+          {
+            "box": [
+              235,
+              743,
+              332,
+              910
+            ],
+            "confidence": 0.4753323793411255,
+            "label": "orange mushroom table lamp orange desk lamp small yellow lamp"
+          },
+          {
+            "box": [
+              235,
+              743,
+              332,
+              909
+            ],
+            "confidence": 0.4594448208808899,
+            "label": "orange mushroom table lamp desk lamp small yellow lamp"
+          },
+          {
+            "box": [
+              311,
+              246,
+              463,
+              607
+            ],
+            "confidence": 0.4295754134654999,
+            "label": "orange desk lamp"
+          },
+          {
+            "box": [
+              234,
+              743,
+              333,
+              909
+            ],
+            "confidence": 0.37542375922203064,
+            "label": "orange mushroom table lamp yellow lamp"
+          },
+          {
+            "box": [
+              220,
+              733,
+              346,
+              919
+            ],
+            "confidence": 0.33432599902153015,
+            "label": "orange mushroom table lamp orange desk lamp small yellow lamp"
+          },
+          {
+            "box": [
+              234,
+              742,
+              333,
+              910
+            ],
+            "confidence": 0.32366839051246643,
+            "label": "orange mushroom table lamp small yellow lamp"
+          },
+          {
+            "box": [
+              211,
+              724,
+              360,
+              935
+            ],
+            "confidence": 0.26052191853523254,
+            "label": "orange mushroom table lamp lamp small yellow lamp"
+          },
+          {
+            "box": [
+              581,
+              935,
+              734,
+              1066
+            ],
+            "confidence": 0.25533705949783325,
+            "label": "mushroom table"
+          }
+        ]
+      },
+      "panda": {
+        "box": [
+          730,
+          564,
+          815,
+          655
+        ],
+        "confidence": 0.4677797257900238,
+        "label": "stuffed panda bear panda doll",
+        "proposals": [
+          {
+            "box": [
+              239,
+              490,
+              400,
+              703
+            ],
+            "confidence": 0.5517458319664001,
+            "label": "panda plush toy bear"
+          },
+          {
+            "box": [
+              730,
+              564,
+              815,
+              655
+            ],
+            "confidence": 0.4677797257900238,
+            "label": "stuffed panda bear panda doll"
+          },
+          {
+            "box": [
+              730,
+              564,
+              815,
+              655
+            ],
+            "confidence": 0.33515799045562744,
+            "label": "panda stuffed panda bear panda doll"
+          },
+          {
+            "box": [
+              239,
+              490,
+              400,
+              704
+            ],
+            "confidence": 0.28397664427757263,
+            "label": "panda plush toy panda doll"
+          },
+          {
+            "box": [
+              243,
+              598,
+              400,
+              703
+            ],
+            "confidence": 0.2670559585094452,
+            "label": "panda plush toy bear panda doll"
+          },
+          {
+            "box": [
+              598,
+              519,
+              817,
+              652
+            ],
+            "confidence": 0.24635139107704163,
+            "label": "stuffed panda bear"
+          },
+          {
+            "box": [
+              730,
+              564,
+              814,
+              655
+            ],
+            "confidence": 0.24205036461353302,
+            "label": "panda doll"
+          },
+          {
+            "box": [
+              239,
+              490,
+              399,
+              703
+            ],
+            "confidence": 0.2372768521308899,
+            "label": "panda panda doll"
+          }
+        ]
+      },
+      "donut": {
+        "box": [
+          582,
+          935,
+          734,
+          1066
+        ],
+        "confidence": 0.3612120449542999,
+        "label": "brown donut pillow shaped cushion round brown cushion",
+        "proposals": [
+          {
+            "box": [
+              135,
+              1102,
+              401,
+              1339
+            ],
+            "confidence": 0.48379436135292053,
+            "label": "brown donut pillow round brown cushion"
+          },
+          {
+            "box": [
+              582,
+              935,
+              734,
+              1066
+            ],
+            "confidence": 0.3612120449542999,
+            "label": "brown donut pillow shaped cushion round brown cushion"
+          },
+          {
+            "box": [
+              583,
+              936,
+              733,
+              1065
+            ],
+            "confidence": 0.3063710331916809,
+            "label": "brown donut pillow dough shaped cushion"
+          },
+          {
+            "box": [
+              341,
+              793,
+              448,
+              898
+            ],
+            "confidence": 0.3063659071922302,
+            "label": "brown donut pillow cushion"
+          },
+          {
+            "box": [
+              598,
+              519,
+              813,
+              646
+            ],
+            "confidence": 0.26017796993255615,
+            "label": "dough shaped cushion"
+          },
+          {
+            "box": [
+              135,
+              1102,
+              401,
+              1339
+            ],
+            "confidence": 0.24491876363754272,
+            "label": "brown donut pillow cushion"
+          },
+          {
+            "box": [
+              104,
+              1075,
+              436,
+              1361
+            ],
+            "confidence": 0.2180647850036621,
+            "label": "brown donut pillow"
+          }
+        ]
+      },
+      "star": {
+        "box": [
+          242,
+          598,
+          400,
+          704
+        ],
+        "confidence": 0.5648486018180847,
+        "label": "yellow star plush toy",
+        "proposals": [
+          {
+            "box": [
+              242,
+              598,
+              400,
+              704
+            ],
+            "confidence": 0.5648486018180847,
+            "label": "yellow star plush toy"
+          },
+          {
+            "box": [
+              598,
+              520,
+              815,
+              645
+            ],
+            "confidence": 0.4148534834384918,
+            "label": "star - shaped pillow"
+          },
+          {
+            "box": [
+              85,
+              598,
+              259,
+              716
+            ],
+            "confidence": 0.3000349998474121,
+            "label": "star - shaped pillow"
+          },
+          {
+            "box": [
+              189,
+              1131,
+              356,
+              1251
+            ],
+            "confidence": 0.2701537609100342,
+            "label": "star - shaped pillow"
+          },
+          {
+            "box": [
+              135,
+              1103,
+              400,
+              1340
+            ],
+            "confidence": 0.2609008848667145,
+            "label": "star - shaped pillow"
+          },
+          {
+            "box": [
+              239,
+              491,
+              400,
+              704
+            ],
+            "confidence": 0.26051944494247437,
+            "label": "yellow star plush toy"
+          }
+        ]
+      },
+      "flower": {
+        "box": [
+          243,
+          599,
+          400,
+          703
+        ],
+        "confidence": 0.45086410641670227,
+        "label": "yellow flower pillow sunflower plush cushion",
+        "proposals": [
+          {
+            "box": [
+              243,
+              599,
+              400,
+              703
+            ],
+            "confidence": 0.45086410641670227,
+            "label": "yellow flower pillow sunflower plush cushion"
+          },
+          {
+            "box": [
+              136,
+              1103,
+              400,
+              1340
+            ],
+            "confidence": 0.43328145146369934,
+            "label": "cushion flower - shaped cushion"
+          },
+          {
+            "box": [
+              136,
+              1103,
+              400,
+              1339
+            ],
+            "confidence": 0.4188225269317627,
+            "label": "sunflower plush cushion flower - shaped cushion"
+          },
+          {
+            "box": [
+              583,
+              937,
+              733,
+              1065
+            ],
+            "confidence": 0.4100390374660492,
+            "label": "yellow flower pillow sunflower plush cushion"
+          },
+          {
+            "box": [
+              342,
+              795,
+              447,
+              897
+            ],
+            "confidence": 0.30460497736930847,
+            "label": "flower - shaped cushion"
+          },
+          {
+            "box": [
+              583,
+              937,
+              733,
+              1065
+            ],
+            "confidence": 0.30327147245407104,
+            "label": "yellow pillow sunflower plush cushion flower - shaped cushion"
+          },
+          {
+            "box": [
+              85,
+              598,
+              258,
+              716
+            ],
+            "confidence": 0.2649158835411072,
+            "label": "cushion flower - shaped cushion"
+          },
+          {
+            "box": [
+              136,
+              1103,
+              400,
+              1340
+            ],
+            "confidence": 0.2316712886095047,
+            "label": "flowerflower plush"
+          }
+        ]
+      },
+      "rug": {
+        "box": [
+          7,
+          843,
+          934,
+          1438
+        ],
+        "confidence": 0.7872851490974426,
+        "label": "rug carpet",
+        "proposals": [
+          {
+            "box": [
+              7,
+              843,
+              934,
+              1438
+            ],
+            "confidence": 0.7872851490974426,
+            "label": "rug carpet"
+          }
+        ]
+      }
+    }
+  },
+  "side_background": {
+    "added": 55335,
+    "side_counts": [
+      27666,
+      27669
+    ],
+    "coverage": [
+      {
+        "angle": -22,
+        "before": 19101,
+        "after": 2159,
+        "observed_rgb_mae": 2.845044400601182e-05
+      },
+      {
+        "angle": -18,
+        "before": 10423,
+        "after": 172,
+        "observed_rgb_mae": 4.8208610678557307e-05
+      },
+      {
+        "angle": -9,
+        "before": 0,
+        "after": 0,
+        "observed_rgb_mae": 0.00032755587017163634
+      },
+      {
+        "angle": 0,
+        "before": 0,
+        "after": 0,
+        "observed_rgb_mae": 2.8859207304776646e-05
+      },
+      {
+        "angle": 9,
+        "before": 0,
+        "after": 0,
+        "observed_rgb_mae": 8.083276043180376e-05
+      },
+      {
+        "angle": 18,
+        "before": 10768,
+        "after": 1155,
+        "observed_rgb_mae": 0.0001693862723186612
+      },
+      {
+        "angle": 22,
+        "before": 23957,
+        "after": 8120,
+        "observed_rgb_mae": 0.00024035233946051449
+      }
+    ]
+  },
+  "segmentations": {
+    "dorm": {
+      "clutter": {
+        "mask_pixels": 8544,
+        "sam_score": 0.9823099374771118,
+        "anchor": [
+          475,
+          676
+        ],
+        "selected_gaussians": 12885
+      }
+    },
+    "reference": {
+      "lamp": {
+        "mask_pixels": 6894,
+        "sam_score": 0.9897792339324951,
+        "anchor": [
+          282,
+          783
+        ],
+        "selected_gaussians": 4968
+      },
+      "panda": {
+        "mask_pixels": 4441,
+        "sam_score": 0.9781081676483154,
+        "anchor": [
+          764,
+          599
+        ],
+        "selected_gaussians": 3249
+      },
+      "donut": {
+        "mask_pixels": 14632,
+        "sam_score": 1.0119636058807373,
+        "anchor": [
+          658,
+          1003
+        ],
+        "selected_gaussians": 10717
+      },
+      "star": {
+        "mask_pixels": 11345,
+        "sam_score": 0.9643799066543579,
+        "anchor": [
+          324,
+          656
+        ],
+        "selected_gaussians": 8048
+      },
+      "flower": {
+        "mask_pixels": 11326,
+        "sam_score": 0.9734785556793213,
+        "anchor": [
+          318,
+          653
+        ],
+        "selected_gaussians": 8082
+      }
+    }
+  },
+  "neural_coverage": {
+    "rgbd": {
+      "target_pixels": 6325,
+      "filled_fraction": 0.8222924901185771,
+      "minimum_filled_fraction": 0.7,
+      "accepted": true
+    },
+    "rgbd-crop": {
+      "target_pixels": 6325,
+      "filled_fraction": 0.9835573122529644,
+      "minimum_filled_fraction": 0.7,
+      "accepted": true
+    },
+    "rgbd-side": {
+      "target_pixels": 6999,
+      "filled_fraction": 1.0,
+      "minimum_filled_fraction": 0.7,
+      "accepted": true
+    }
+  }
+}

@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#f6f5ee">
     <title>Repair and paint 3D Gaussian scenes · CS172</title>
     <link rel="icon" href="assets/icon.png" type="image/png">
-    <link rel="stylesheet" href="style.css?v=paint1">
+    <link rel="stylesheet" href="style.css?v=dorm1">
     <script src="assets/room/room-data.js" defer></script>
     <script src="site.js" defer></script>
     <script src="orbit.js?v=paint1" defer></script>
@@ -19,6 +19,7 @@
         <div class="wrap header-inner">
             <a class="wordmark" href="#top"><span class="mark" aria-hidden="true"></span> CS172 <span class="wordmark-detail">/ Computer Vision I</span></a>
             <nav aria-label="Project sections">
+                <a href="dorm/">Room redesign</a>
                 <a href="#workflow">Demo</a>
                 <a href="#method">Method</a>
                 <a href="#results">Verification</a>
@@ -29,6 +30,11 @@
     </header>
 
     <main id="main">
+        <section class="dorm-feature wrap">
+            <img src="dorm/assets/furnished.webp" alt="The dorm after reconstructing décor from a reference photograph">
+            <div><p class="eyebrow"><span></span> New experiment · Agent-assisted composition</p><h2>From one photo to a personal space</h2><p>Detect and remove clutter, reconstruct four objects from a style reference with Tripo, complete the revealed background using RGB-D, and inspect the furnished room in 3D.</p></div>
+            <a href="dorm/">Explore the dorm redesign <span aria-hidden="true">↗</span></a>
+        </section>
         <section class="room-demo wrap" id="workflow" aria-labelledby="project-title">
             <div class="room-intro">
                 <h1 id="project-title">Repair and paint <em>3D Gaussian scenes</em></h1>
@@ -462,7 +468,7 @@
                     <h2 id="abstract-title">Abstract</h2>
                     <a class="text-link" href="abstract.md" download>Download abstract <span aria-hidden="true">↓</span></a>
                 </div>
-                <p>We present a workflow for repairing and painting 3D Gaussian scenes. A room reconstructed from a single photo can look convincing from the input view, yet reveal missing surfaces and stretched colors when the camera moves. We use Smart Segment selections and Tripo assets to rebuild two armchairs and a table. A rule-based agent checks placement against silhouettes and depth across three views, then restores source Gaussians where replacement opens gaps. We extend the floor and wall using completed RGB-D views and approximate the distant landscape on a separate plane. In a second room, we examine how depth-guided completion fills gaps around a window. Finally, a surface brush places 3D Gaussian assets along a stroke. We demonstrate it on a scanned tree stump and let visitors paint on all three scenes, orbit the camera and compare edits from the same viewpoint.</p>
+                <p>We present a workflow for repairing and painting 3D Gaussian scenes. A room reconstructed from a single photo can look convincing from the input view, yet reveal missing surfaces and stretched colors when the camera moves. We use Smart Segment selections and Tripo assets to rebuild two armchairs and a table. A rule-based agent checks placement against silhouettes and depth across three views, then restores source Gaussians where replacement opens gaps. We extend the floor and wall using completed RGB-D views and approximate the distant landscape on a separate plane. In a second room, we examine how depth-guided completion fills gaps around a window. Finally, a surface brush places 3D Gaussian assets along a stroke. We demonstrate it on a scanned tree stump and let visitors paint on all three scenes, orbit the camera and compare edits from the same viewpoint. To test scene composition, we use a target dorm photograph and a bedroom style reference. A Grounding DINO and rule-based agent identifies movable objects and supporting furniture, invokes Smart Segment, generates four reference-derived Tripo assets, and runs neural RGB-D completion via FLUX, LDCM, and SHARP on the removed region and two side views. It selects placements using surface estimates and multi-view visibility checks. The live demo exposes the saved execution and independent object and background layers.</p>
             </div>
         </section>
     </main>

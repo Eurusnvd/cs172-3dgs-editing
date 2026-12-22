@@ -57,6 +57,13 @@ h1 em { display: block; font-weight: inherit; color: #426652; }
 .comparison:focus-within { outline: 3px solid #426652; outline-offset: 2px; }
 figcaption { font-size: .83rem; }
 .room-demo { padding-block: 38px 54px; }
+.dorm-feature{display:grid;grid-template-columns:104px 1fr auto;gap:22px;align-items:center;margin-block:24px 6px;padding:12px 17px;background:#e6eddc;border:1px solid #c6d2c0;border-radius:11px}
+.dorm-feature img{width:104px;height:92px;object-fit:cover;object-position:center 71%;border-radius:6px}
+.dorm-feature h2{font-size:clamp(1.5rem,2.45vw,2.2rem);line-height:1.08}
+.dorm-feature .eyebrow{margin-bottom:5px;color:#426652}
+.dorm-feature p:not(.eyebrow){font-size:.87rem;color:var(--muted);margin-top:5px}
+.dorm-feature>a{background:var(--green);color:var(--white);padding:10px 15px;border-radius:6px;font-weight:650;font-size:.88rem;text-decoration:none;text-align:center}
+@media(max-width:700px){.dorm-feature{grid-template-columns:75px 1fr;gap:10px;padding:9px}.dorm-feature img{width:75px;height:94px}.dorm-feature>a{grid-column:1/-1}.dorm-feature .eyebrow{font-size:.62rem}}
 .room-intro { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); align-items: center; gap: 26px; margin-bottom: 30px; }
 .room-intro p, .viewer-note, .verification .section-intro > p:last-child { color: var(--muted); }
 .room-intro p { line-height: 1.5; }
