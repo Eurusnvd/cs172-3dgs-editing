@@ -4,15 +4,17 @@ const $=s=>document.querySelector(s);
 const all=s=>[...document.querySelectorAll(s)];
 const samples=[
     [
-        ['Stroke','assets/brush-prompt.webp','The user draws a stroke over the bench in this view to place prompt points.'],
-        ['Mask','assets/brush-mask.webp','SAM outlines the target in the current camera view.'],
-        ['3D selection','assets/brush-selection.webp','The graph cut returns a set of editable Gaussians in the scene.']
+        ['Stroke','assets/walkthrough/stroke.webp','One stroke crosses both armrests while avoiding the book.'],
+        ['3D selection','assets/walkthrough/selection.webp','Smart Segment selects 59,387 Gaussians. The book stays outside the yellow selection.'],
+        ['Mask','assets/walkthrough/mask.png','The exported image mask shows the opening where the book obscured the chair.'],
+        ['Cutout','assets/walkthrough/cutout.jpg','The selected Gaussians show only the surfaces visible from this view.']
     ],
     [
-        ['Selection','assets/object-repair-selected.webp','The selected armchair in the original living room.'],
-        ['Cutout','assets/object-repair-before.webp','The isolated armchair has missing parts.'],
-        ['Reference','assets/object-repair-imagegen.webp','For this chair we first completed the image reference with GPT Image.'],
-        ['Replacement','assets/object-repair-room.webp','A Tripo model aligned to the original armchair in the living room.']
+        ['Photo cutout','assets/repair/chair-photo.png','We cut the chair out of the original photo by hand. The book hides part of the upholstery.'],
+        ['GPT Image','assets/repair/chair-image.png','GPT Image filled the missing fabric. This completed image went to Tripo.'],
+        ['Aligned','assets/walkthrough/model.jpg','We fitted the cached Tripo model to the original 3D selection. The silhouette IoU in this view was 87.9%.'],
+        ['Side view','assets/walkthrough/side.webp','At 90°, the outline shows the fitted model next to the visible surface. The hidden shape is an estimate.'],
+        ['After Apply','assets/walkthrough/applied.webp','The book stays in place. A gap opens under the new chair.']
     ],
     [
         ['Input','assets/scene-center-before.webp','Gaps appear around the window in the initial scene.'],
@@ -56,13 +58,14 @@ function selectMethod(index){
         btn.textContent=name;
         btn.onclick=()=>{
             $('#sample').src=img;
+            $('#sample').classList.toggle('wide',/\/(side|applied)\.webp$/.test(img));
             $('#sample').alt=caption;
             $('#sample-caption').textContent=caption;
             for(const other of frames.children)other.setAttribute('aria-pressed',String(btn===other));
         };
         frames.append(btn);
     }
-    frames.children[[2,3,3,2,3][index]].click();
+    frames.children[[0,3,3,2,3][index]].click();
 }
 all('[data-method]').forEach((btn,i)=>btn.onclick=()=>{
     if(btn.getAttribute('aria-expanded')==='true')return;
@@ -108,33 +111,4 @@ all('[data-table]').forEach(b=>b.onclick=()=>{
         $('#'+other.dataset.table+'-table').hidden=other!==b;
     }
 });
-
-// Two static fields of elliptical points frame the title.
-const field=$('#field');
-function plot(){
-    const w=field.clientWidth,h=field.clientHeight,ratio=Math.min(devicePixelRatio,2);
-    field.width=w*ratio;field.height=h*ratio;
-    const ctx=field.getContext('2d');
-    if(!ctx)return;
-    ctx.scale(ratio,ratio);
-    let seed=53277;
-    const sample=()=>((seed=16807*seed%2147483647)/2147483647);
-    for(const side of [1,-1]){
-        const extent=w<720?w*.10:Math.min(w*.245,490);
-        ctx.fillStyle='#365cff';
-        for(let i=0;i<Math.floor(extent*14);i++){
-            const t=sample(),u=sample()*2-1;
-            const a=side===1?0.65:3.45;
-            const curve=Math.sin(t*5.4+a+u*.9)*.18;
-            const x=t*extent;
-            const y=h*(.53+curve+u*.12+Math.pow(sample(),3)*(sample()-.5)*.72);
-            const s=(.35+sample()*.95)*(1.08-.4*t);
-            ctx.globalAlpha=(w<720?.18:.7)*(1-Math.pow(t,1.3))*(.18+sample()*.82);
-            ctx.beginPath();
-            ctx.ellipse(side===1?x:w-x,y,s*1.22,s*.82,side*Math.cos(5*t),0,2*Math.PI);
-            ctx.fill();
-        }
-    }
-}
-new ResizeObserver(plot).observe(field);
 })();

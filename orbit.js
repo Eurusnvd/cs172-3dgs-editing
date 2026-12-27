@@ -202,6 +202,14 @@ async function mountOrbit({canvas, divider, ready, changed, painted, fail, loadF
             }
             if (name === 'arm') [yaw,pitch,zoom,panX,panY] = [-45,8,1.48,.4,-.12];
             if (name === 'cloth') [yaw,pitch,zoom,panX,panY] = [42,11,1.81,.045,-.04];
+            // Camera saved by the web worker at the first flower stroke in the recording.
+            if (name === 'paint') {
+                yaw = 0;
+                pitch = Math.atan2(.28,3.04)*180/Math.PI;
+                zoom = 1.9212212300066762;
+                panX = -.12374204768483517;
+                panY = .07267384107986186;
+            }
             if (name === 'wall') [yaw,pitch,zoom,panX,panY] = [29,12,1.1,.70,0];
             update();
         }
@@ -234,7 +242,7 @@ async function mountOrbit({canvas, divider, ready, changed, painted, fail, loadF
             lastStamp={x:e.clientX,y:e.clientY};
             const u=(e.clientX-box.left-box.width/2)/box.width;
             const v=(e.clientY-box.top-box.height/2)/box.width;
-            worker.postMessage({action:'stamp',u,v,pose,mode,...pen});
+            api.stamp(u,v);
         }
         const distance = () => {
             const [p,q] = pointers.values();
@@ -304,6 +312,10 @@ async function mountOrbit({canvas, divider, ready, changed, painted, fail, loadF
         }
         const api = {
             load, preset,
+            stamp(u,v) {
+                if (!pen || loading || stopped) return;
+                worker.postMessage({action:'stamp',u,v,pose,mode,...pen});
+            },
             set(next) {mode = {...next, scene:current, split:divider.valueAsNumber/100};draw();},
             tool(next) {pen=next;canvas.classList.toggle('painting',!!pen);},
             edit(action) {worker.postMessage({action});}

@@ -3,9 +3,12 @@ CS172 Computer Vision I
 
 1. Extract the entire ZIP. Leave the files and folders together.
 2. Open index.html in a recent desktop Chrome or Edge. No installation or login.
-3. Click Compare and drag the divider. Rotate the right image to inspect the window.
-4. Select Redesign and press Replay. Open Layers to choose the objects and export a PLY.
-5. Open experiments.html to paint on the tree stump or inspect the other rooms.
+3. Click Watch walkthrough or a chapter. Choose Short film for the animated edit.
+   The arrows on the opening image switch scenes. Play scene skips to the matching cut.
+4. Turn the chair to inspect its hidden side. Try the brush opens the tablecloth in 3D.
+5. In 3D demo, click Compare and drag the divider. Rotate the dorm to inspect the window.
+6. Select Redesign and press Replay. Open Layers to choose the objects and export a PLY.
+7. Open experiments.html to paint on the tree stump or inspect the other rooms.
 
 The viewer renders on your computer. It can work offline. External references
 and GitHub links need a connection. Each person works on their own copy.

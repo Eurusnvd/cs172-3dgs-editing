@@ -4,10 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Orbit three Gaussian scenes, compare Tripo furniture and RGB-D repairs, and paint on a scanned tree stump with 3D brushes in this CS172 project.">
-    <meta name="theme-color" content="#f6f5ee">
+    <meta name="theme-color" content="#0c0e16">
     <title>Experiments · Beyond the First View</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="style.css?v=release1">
+    <link rel="stylesheet" href="palette.css?v=bloom1">
+    <link rel="stylesheet" href="style.css?v=bloom1">
     <script>
         // A static host may redirect .html to an extensionless URL and drop the query.
         const initial = new URL(location.href);
@@ -19,8 +20,8 @@
     </script>
     <script src="assets/room/room-data.js" defer></script>
     <script src="site.js" defer></script>
-    <script src="orbit.js?v=release1" defer></script>
-    <script src="room.js?v=release1" defer></script>
+    <script src="orbit.js?v=bloom1" defer></script>
+    <script src="room.js?v=bloom1" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -29,6 +30,7 @@
             <a class="wordmark" href="./"><img src="assets/mark.svg" width="31" height="31" alt="">Beyond the First View</a>
             <nav aria-label="Experiments">
                 <a href="./#demo">← Dorm demo</a>
+                <a href="./#walkthrough">Watch the edit</a>
                 <a href="#workflow">3D viewer</a>
                 <a href="#method">Object placement</a>
                 <a href="#results">Verification</a>
@@ -60,10 +62,12 @@
                         <input class="comparison-control" id="room-reveal" type="range" min="0" max="100" value="48" aria-label="Reveal original room" hidden>
                         <div class="orbit-status" id="orbit-status" role="status">Loading 3D scene · 17.7 MB</div>
                         <div class="orbit-status" id="angles" hidden></div>
+                        <span id="stroke-tip" aria-hidden="true" hidden></span>
                     </div>
                     <div class="orbit-tools" hidden>
                         <span id="gesture-guide"><strong>Drag to orbit</strong> · Scroll or pinch to zoom</span>
                         <button type="button" id="paint-shortcut">Paint in 3D</button>
+                        <button type="button" id="play-stroke" hidden>Replay 8 flowers</button>
                         <label><input id="rgbd" type="checkbox" checked> RGB-D background</label>
                     </div>
                     <figcaption>
@@ -127,7 +131,8 @@
                         <button type="button" id="clear-marks" disabled>Clear my marks</button>
                     </div>
                     <p id="paint-status" role="status"></p>
-                    <p class="paint-note">Your marks stay in this tab until reload. Each scene holds up to 32 new stamps.</p>
+                    <p class="paint-note" id="mark-note">Your marks stay in this tab until reload. Each scene holds up to 32 new stamps.</p>
+                    <a id="brush-recording" href="./#watch-paint" class="text-link" target="_blank" rel="noopener">Watch the flower brush at 0:19 ↗</a>
                 </div>
             </div>
             <div class="viewer-note">
@@ -274,6 +279,7 @@
                         <div class="selection-intro" id="selection">
                             <h3>Select existing Gaussians</h3>
                             <p>Use the manual Brush Selection tool to refine a selection or use Smart Segment to isolate an object from a short stroke.</p>
+                            <a class="text-link" href="./#watch-select">Watch the selection in SuperSplat ↗</a>
                         </div>
                         <div class="brush-grid">
                             <figure class="brush-step">
@@ -303,6 +309,7 @@
                             <p class="eyebrow"><span aria-hidden="true"></span> Object-level repair</p>
                             <h2 id="method-example-title">Repair an incomplete object in place</h2>
                             <p>Use Smart Segment to isolate damaged geometry. Complete the object's visual reference with image generation, reconstruct it with Tripo, and register the new Gaussians back into the original scene.</p>
+                            <a class="text-link" href="./#watch-fit">Watch the replacement at 0:07 ↗</a>
                         </div>
                         <div class="object-repair-grid">
                             <article class="method-card">

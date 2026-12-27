@@ -4,10 +4,10 @@
 
 CS172 Computer Vision I · Final Project
 
-A single photo gives us a room we can look around. Move the camera, though, and gaps appear beside the furniture. Remove a shirt from the bed and the fabric underneath is missing. We built a workflow for completing and editing 3D Gaussian scenes while preserving the original view.
+A single photograph can produce a convincing 3D Gaussian scene from the original viewpoint. When the camera moves, missing surfaces become visible. We study whether we can repair individual objects and their surroundings while preserving the original view.
 
-Starting from a SHARP reconstruction, Smart Segment maps image masks to editable groups of 3D Gaussians. We align Tripo models to the original objects using silhouettes and depth, check the fit against visible surfaces, and add compatible geometry behind them. We use RGB-D completion to fill exposed background regions.
+Smart Segment uses a brush stroke or a detection box to prompt image segmentation. We project Gaussian centers onto the mask and refine the selection with a 3D graph cut. For an armchair, we use a hand-cut reference, fill the occluded upholstery with GPT Image and align a Tripo model using silhouette and depth. In three additional rooms, we retain the source Gaussians and add compatible object surfaces and RGB-D background patches.
 
-In our dorm room experiment, a rule-based agent accepts four of five furniture candidates and keeps the original desk lamp after a poor match. We then remove clothing, repair the bedding and place four objects from a second photograph. A separate brush tool lets artists paint directly on scanned or generated surfaces. Our comparisons measure coverage and preservation of the original rendering. A single photograph cannot verify hidden geometry.
+Across four additional virtual views, low-coverage pixel counts fell by 60.4% in the dorm, 19.9% in the sunroom and 18.5% in the bedroom. All three rooms still had gaps at larger angles. Verifying the hidden geometry would require independent observations.
 
-[Explore the dorm room](https://eurusnvd.github.io/cs172-3dgs-editing/) · [Inspect the execution record](https://eurusnvd.github.io/cs172-3dgs-editing/dorm/assets/report.json)
+[Compare repairs in three rooms](https://eurusnvd.github.io/cs172-3dgs-editing/repair.html) · [Explore the dorm](https://eurusnvd.github.io/cs172-3dgs-editing/#demo) · [Download the measurements](https://eurusnvd.github.io/cs172-3dgs-editing/assets/repair/measurements.json)

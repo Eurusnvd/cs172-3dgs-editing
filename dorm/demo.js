@@ -206,6 +206,17 @@ async function start(){
         }
         setupLayers();
         window.showResults(meta);
+        // Leave bandwidth and GPU memory for the recording until this scene is in view.
+        if ('IntersectionObserver' in window) {
+            await new Promise(resolve=>{
+                const enter=new IntersectionObserver(([entry])=>{
+                    if(!entry.isIntersecting)return;
+                    enter.disconnect();
+                    resolve();
+                });
+                enter.observe(viewport);
+            });
+        }
         renderer=createRenderer(canvas);
         worker=window.localDemo?.worker('dorm') || new Worker('dorm/orbit-worker.js?v=release1');
         worker.onerror=fail;

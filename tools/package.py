@@ -11,6 +11,10 @@ NAME = "Beyond-the-First-View"
 TEXT = [
     "index.html", "experiments.html", "abstract.md", "README.md", "project.js",
     "project.css", "site.js", "room.js", "style.css", "orbit.js", "orbit-worker.js",
+    "palette.css", "gallery.css", "gallery.js", "walkthrough.css", "walkthrough.js",
+    "repair.html", "assets/repair/study.css", "assets/repair/compare.js",
+    "assets/repair/measurements.js", "assets/repair/measurements.json",
+    "assets/fonts/DM-Sans-OFL.txt", "assets/fonts/Instrument-Serif-OFL.txt",
     "dorm/demo.js", "dorm/renderer.js", "dorm/compose.js", "dorm/orbit-worker.js",
     "assets/room/room-data.js", "tools/dorm.cjs", "tools/test.cjs", "package.json",
     "tools/preview.cjs", "tools/START-HERE.txt",
@@ -52,11 +56,15 @@ def build(out):
             if len(raw) != data["bytes"] or len(gzip.decompress(raw)) != data["count"] * 20:
                 raise ValueError("Size mismatch in " + path)
             add(path + ".js", b'window.localDemo.binary("' + base64.b64encode(raw) + b'");\n')
-        for path in ("dorm/assets/report.json", "assets/room/orbit.json", "assets/scenes/manifest.json"):
+        for path in ("dorm/assets/report.json", "assets/room/orbit.json", "assets/scenes/manifest.json",
+                     "assets/walkthrough/chair-coverage.json"):
             add(path, text(path))
+        for name in ("brush-workshop.mp4", "from-brush-to-bloom.mp4"):
+            movie = "assets/walkthrough/" + name
+            add(movie, (ROOT / movie).read_bytes(), ZIP_STORED)
         for folder in ("assets", "dorm/assets"):
             for file in sorted((ROOT / folder).rglob("*")):
-                if file.suffix.lower() in {".jpg", ".webp", ".svg", ".png"} and file.is_file():
+                if file.suffix.lower() in {".jpg", ".webp", ".svg", ".png", ".woff2"} and file.is_file():
                     if file.is_symlink() or not file.resolve().is_relative_to(ROOT):
                         raise ValueError("Expected a local file in " + folder)
                     add(file.relative_to(ROOT).as_posix(), file.read_bytes(), ZIP_STORED)

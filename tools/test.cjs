@@ -47,3 +47,46 @@ for (const block of chunks) {
 }
 assert.equal(count, restored.count);
 console.log('Checked every PLY property and rotation for',count,'Gaussians.');
+
+// Check the web and offline editions against the same evidence.
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const walk = path.join(root, 'assets', 'walkthrough');
+const coverage = JSON.parse(fs.readFileSync(path.join(walk,'chair-coverage.json'), 'utf8'));
+const total = values => values.reduce((n,v) => n+v, 0);
+assert.equal(coverage.returned + coverage.retired, 59387);
+assert.equal(coverage.returned, 1215);
+assert.equal(coverage.held_out_views.length, 6);
+assert.equal(total(coverage.gaps_before), 13264);
+assert.equal(total(coverage.gaps_after), 1253);
+assert.equal(coverage.reduction, 1-total(coverage.gaps_after)/total(coverage.gaps_before));
+for (const movie of ['brush-workshop.mp4', 'from-brush-to-bloom.mp4']) {
+    const bytes = fs.readFileSync(path.join(walk,movie));
+    const atoms = [];
+    let offset = 0;
+    while (offset < bytes.length) {
+        const length = bytes.readUInt32BE(offset);
+        assert.ok(length >= 8 && offset + length <= bytes.length, movie);
+        atoms.push(bytes.toString('ascii', offset+4, offset+8));
+        offset += length;
+    }
+    assert.equal(atoms[0], 'ftyp');
+    assert.ok(atoms.includes('moov') && atoms.indexOf('moov') < atoms.indexOf('mdat'), movie+' must support progressive loading');
+}
+for (const group of ['chair','fit','studio']) {
+    for (const index of [0,1]) {
+        const atlas = fs.readFileSync(path.join(walk,'turn-'+group+'-'+index+'.webp'));
+        assert.equal(atlas.toString('ascii',8,12), 'WEBP');
+    }
+}
+for (const page of ['index.html','experiments.html','repair.html','palette.css']) {
+    const content = fs.readFileSync(path.join(root,page),'utf8');
+    const references = content.matchAll(/(?:src=["']|href=["']|url\(["'])([^"']+)["']/g);
+    for (const [,url] of references) {
+        const file = url.split(/[?#]/)[0];
+        if (!file || file.startsWith('https:')) continue;
+        assert.ok(fs.existsSync(path.resolve(root,file)), page+' needs '+file);
+    }
+}
+console.log('Checked the two cuts, six chair atlases, coverage totals and static page assets.');

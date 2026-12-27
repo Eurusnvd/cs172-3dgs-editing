@@ -1,0 +1,51 @@
+/* The paper, type and controls are shared with the interactive experiment pages. */
+@font-face {
+    font-family: "Instrument Serif";
+    src: url("assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Instrument Serif";
+    src: url("assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "DM Sans";
+    src: url("assets/fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 1000;
+    font-display: swap;
+}
+:root {
+    color-scheme: dark;
+    --paper: #0c0e16;
+    --panel: #161923;
+    --raised: #222632;
+    --ink: #fff6e9;
+    --muted: #bcbcc9;
+    --line: #ffffff29;
+    --edge: #ffffff4d;
+    --accent: #ffad99;
+    --soft: #ffad991d;
+    --gold: #efc894;
+    --deep: #20151c;
+    --serif: "Instrument Serif", "Times New Roman", serif;
+    --sans: "DM Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+html { background:var(--paper); color:var(--ink); -webkit-text-size-adjust:100%; }
+body { -webkit-font-smoothing:antialiased; }
+::selection { color:var(--deep); background:#ffd6a8; }
+button, a, select, input { -webkit-tap-highlight-color:transparent; }
+button, a { transition:color .18s, background-color .18s, border-color .18s; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
+h1, h2 { font-synthesis:none; }
+h2 em { color:var(--accent); }
+@media (prefers-reduced-motion:reduce) {
+    html:root { scroll-behavior:auto; }
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+}

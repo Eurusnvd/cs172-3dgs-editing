@@ -30,7 +30,7 @@ const exampleLayer = document.querySelector('#example-toggle input');
 const sceneInfo = {
     room: {
         intro: document.querySelector('#scene-intro').textContent,
-        guide: 'Try a flower on the upholstery. Paint places 3D splats on the visible surface. Choose Orbit to inspect the result.',
+        guide: 'Drag across the tablecloth to add flowers. Choose Orbit to inspect the brush marks from the side.',
         detail: ['#results','Inspect the coverage check ↓'], tags:['SHARP','Repaired']
     },
     stump: {
@@ -46,6 +46,8 @@ const sceneInfo = {
 };
 let activeScene='room', painting=false, shape='flower', marks=0;
 const initialScene = window.localDemo?.scene || new URLSearchParams(location.search).get('scene');
+let startOnCloth = location.hash === '#paint';
+if (startOnCloth) loading.textContent='Loading the flower brush and tablecloth…';
 if (initialScene==='window' || initialScene==='stump') {
     loading.textContent='Loading '+(initialScene==='stump'?'tree stump':'window room')+'…';
     room.classList.add('other-loading');
@@ -141,6 +143,8 @@ function setPlaying(value) {
 
 function stageDescription(state) {
     if (painting) return 'Click or drag on a solid surface. Choose Orbit when you want to rotate the scene.';
+    if (activeScene==='room' && !paintPanel.hidden && stage==='room' && marks)
+        return 'Drag to inspect the flowers from another angle. Choose Paint to keep drawing.';
     if (activeScene!=='room') {
         if (stage==='input') return 'Original scene · All added layers are hidden.';
         if (!exampleLayer.checked && !marks) return 'Original scene · Enable the example layer or paint your own marks.';
@@ -303,6 +307,85 @@ rgbd.addEventListener('change', () => {
     showFrame();
 });
 
+// Reuse the eight normalized input positions. Each mark still goes through the
+// worker's depth and tangent-plane picker, exactly as it does for pointer input.
+const flowerStroke = [
+    [-0.23153623985696603, 0.04470793956421793],
+    [-0.1699216063815156, 0.0032123700807513214],
+    [-0.09950488240957227, -0.00936204491423856],
+    [-0.03789024893412185, 0.029618641570230073],
+    [0.028754150539324518, 0.07488653555219364],
+    [0.09791343301176887, 0.0811737430496886],
+    [0.1683301569837122, 0.03213352456922805],
+    [0.23623199795665756, -0.011876927913236536]
+];
+const strokeButton = document.querySelector('#play-stroke');
+const tip = document.querySelector('#stroke-tip');
+const markNote = document.querySelector('#mark-note');
+const defaultNote = markNote.textContent;
+let strokeIndex = 0, strokeTimer, replaying = false;
+function strokeControls() {
+    strokeButton.hidden = activeScene!=='room' || paintPanel.hidden || !live;
+    strokeButton.textContent = replaying ? 'Stop replay' : 'Replay 8 flowers';
+    strokeButton.disabled = !replaying && marks>0;
+    markNote.textContent = !strokeButton.hidden && !replaying && marks ?
+        'Marks stay in this tab until reload. Clear your marks to replay the recorded stroke.' : defaultNote;
+}
+function stopStroke() {
+    clearTimeout(strokeTimer);
+    replaying = false;
+    tip.hidden = true;
+    strokeControls();
+}
+function frameCloth() {
+    camera='custom';
+    live.preset('paint');
+    sizeRange.value=40;
+    shape='flower';
+    brushMode(true);
+}
+function nextFlower() {
+    const [u,v]=flowerStroke[strokeIndex];
+    tip.style.left=(.5+u)*100+'%';
+    tip.style.top=(.5+v*1.5)*100+'%';
+    tip.hidden=false;
+    strokeTimer=setTimeout(()=>{
+        strokeIndex++;
+        live.stamp(u,v);
+    },275);
+}
+strokeButton.addEventListener('click',()=>{
+    if (replaying) return stopStroke();
+    if (marks || !live || activeScene!=='room') return;
+    strokeIndex=0;
+    replaying=true;
+    frameCloth();
+    if (room.getBoundingClientRect().top<0) room.scrollIntoView({block:'start'});
+    nextFlower();
+});
+// Interacting with the scene takes over immediately and preserves existing marks.
+for (const type of ['pointerdown','click','keydown','wheel','input']) {
+    document.querySelector('#workflow').addEventListener(type,event=>{
+        if (replaying && (event.target!==strokeButton || event.key==='Escape')) stopStroke();
+    },{capture:true,passive:true});
+}
+window.addEventListener('pagehide',stopStroke);
+
+function sceneIntro() {
+    const onCloth=activeScene==='room' && !paintPanel.hidden;
+    const titles={room:onCloth?'Paint in 3D':'Furniture replacement',stump:'Gaussian painting',window:'RGB-D completion'};
+    const title=titles[activeScene];
+    const heading=document.querySelector('#project-title');
+    if (heading.textContent===title) return;
+    const [first,...rest]=title.split(' ');
+    const emphasis=document.createElement('em');
+    emphasis.textContent=rest.join(' ');
+    heading.replaceChildren(first+' ',emphasis);
+    document.title=title+' · Beyond the First View';
+    document.querySelector('#scene-intro').textContent=onCloth ?
+        'Draw on the tablecloth or replay the eight flowers from the recording. Turn the room to see how each flower follows the folds.' : sceneInfo[activeScene].intro;
+}
+
 function setPen(enabled) {
     painting=enabled;
     markButton(document.querySelector('#brush-mode'),document.querySelector('#brush-mode [value="'+(enabled?'paint':'orbit')+'"]'));
@@ -311,6 +394,7 @@ function setPen(enabled) {
     document.querySelector('#gesture-guide').textContent=enabled?'Click or drag to paint':'Drag to orbit · Scroll to zoom';
     document.querySelector('#size-text').textContent=sizeRange.value+'%';
     live?.tool(enabled?{brush:shape,size:sizeRange.valueAsNumber*.0028}:null);
+    strokeControls();
 }
 
 function brushMode(enabled) {
@@ -320,6 +404,7 @@ function brushMode(enabled) {
         agentPanel.hidden=true;
         stage='room';
     }
+    sceneIntro();
     setPen(enabled);
     showFrame();
 }
@@ -363,13 +448,6 @@ for (const button of scenePicker.querySelectorAll('button')) {
 function sceneUI(name) {
     room.classList.remove('other-loading');
     activeScene=name;
-    const titles={room:'Furniture replacement',stump:'Gaussian painting',window:'RGB-D completion'};
-    const [first,...rest]=titles[name].split(' ');
-    const heading=document.querySelector('#project-title');
-    const emphasis=document.createElement('em');
-    emphasis.textContent=rest.join(' ');
-    heading.replaceChildren(first+' ',emphasis);
-    document.title=titles[name]+' · Beyond the First View';
     const isRoom=name==='room';
     const info=sceneInfo[name];
     agentPanel.hidden=!isRoom;
@@ -377,7 +455,8 @@ function sceneUI(name) {
     document.querySelector('#example-toggle').hidden=isRoom;
     document.querySelector('#example-toggle span').textContent=name==='stump'?'33 recorded fungus stamps':'RGB-D repair layer';
     document.querySelector('#to-agent').hidden=!isRoom;
-    document.querySelector('#scene-intro').textContent=info.intro;
+    document.querySelector('#brush-recording').hidden=!isRoom;
+    sceneIntro();
     document.querySelector('#paint-guide').textContent=info.guide;
     const link=document.querySelector('#scene-detail');
     [link.href,link.textContent]=info.detail;
@@ -405,6 +484,7 @@ mountOrbit({
         live = viewer;
         sceneUI(name);
         const url = new URL(location.href);
+        if (name!=='room' && url.hash==='#paint') url.hash='';
         if (name==='room') url.searchParams.delete('scene');
         else url.searchParams.set('scene',name);
         if(location.protocol!=='file:')history.replaceState(null,'',url);
@@ -415,10 +495,24 @@ mountOrbit({
             count(meta.background) + ' background Gaussians. Fits were computed offline.' :
             name==='stump' ? 'Live 3DGS · 33 recorded placements with fewer splats per stamp for the web preview.' :
             'Live 3DGS · '+count(meta.source)+' original Gaussians and '+count(meta.added)+' RGB-D additions.';
-        showFrame();
+        if (startOnCloth && name==='room') {
+            startOnCloth = false;
+            frameCloth();
+        } else {
+            showFrame();
+        }
     },
     painted(number,message) {
         marks=number;
+        if (replaying) {
+            // Schedule the next mark only after the worker finishes the last one.
+            if (message || number!==strokeIndex) stopStroke();
+            else if (strokeIndex===flowerStroke.length) {
+                stopStroke();
+                setPen(false);
+            } else nextFlower();
+        }
+        strokeControls();
         document.querySelector('#paint-status').textContent=message || number+' / 32 stamps added';
         document.querySelector('#undo-mark').disabled=document.querySelector('#clear-marks').disabled=!marks;
         if (live && !demoLayout.inert) showFrame();
@@ -434,6 +528,7 @@ mountOrbit({
         markButton(inspectOptions, null);
     },
     fail() {
+        stopStroke();
         live = null;
         pendingScene(false);
         sceneUI('room');
@@ -442,6 +537,11 @@ mountOrbit({
         room.classList.remove('live');
         loading.hidden = angles.hidden = canvas.hidden = orbitTools.hidden = inspectOptions.hidden = true;
         viewerInfo.textContent = 'Live 3D is unavailable. Showing three recorded furniture views without the RGB-D layer.';
+        if (startOnCloth) {
+            const link=document.querySelector('#scene-detail');
+            link.href='index.html#watch-paint';
+            link.textContent='Watch the flower brush recording →';
+        }
         showFrame();
     }
 });

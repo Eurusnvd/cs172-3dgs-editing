@@ -4,7 +4,18 @@
 
 CS172 Computer Vision I · Final Project
 
-[Open the live demo](https://eurusnvd.github.io/cs172-3dgs-editing/) · [Download the offline ZIP](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip) · [Read the abstract](abstract.md)
+[Open the project](https://eurusnvd.github.io/cs172-3dgs-editing/) · [Watch the editor walkthrough](https://eurusnvd.github.io/cs172-3dgs-editing/#walkthrough) · [Offline dorm demo](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip) · [Read the abstract](abstract.md)
+
+## From brush to bloom
+
+The [38-second recording](assets/walkthrough/brush-workshop.mp4) follows a scripted pointer through SuperSplat and the web viewer. It uses a saved armchair reference and a cached Tripo model. We shortened the alignment wait. The [short film](https://eurusnvd.github.io/cs172-3dgs-editing/#film) adds sound and rendered scenes. Its gold particles mark 5,029 source Gaussians recovered in a separate three-object experiment.
+
+- [Turn the armchair](https://eurusnvd.github.io/cs172-3dgs-editing/#chair-view) to compare the selected surface with the aligned model. A single photograph cannot confirm the hidden shape.
+- [Inspect the chair base](https://eurusnvd.github.io/cs172-3dgs-editing/#chair-coverage) after replacement. The [six additional views](assets/walkthrough/chair-coverage.json) measure newly exposed gaps.
+- [Replay the eight flowers](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#paint) or draw your own stroke, then orbit the table.
+- [Compare three rooms](https://eurusnvd.github.io/cs172-3dgs-editing/repair.html) to inspect whole-frame coverage at five camera angles.
+
+The source includes the films and local web fonts. Run `python tools/package.py` from this checkout to build the complete offline edition. Font licenses are in [assets/fonts](assets/fonts/).
 
 ## Run on your own room photo
 
