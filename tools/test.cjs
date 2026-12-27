@@ -61,7 +61,10 @@ assert.equal(coverage.held_out_views.length, 6);
 assert.equal(total(coverage.gaps_before), 13264);
 assert.equal(total(coverage.gaps_after), 1253);
 assert.equal(coverage.reduction, 1-total(coverage.gaps_after)/total(coverage.gaps_before));
-for (const movie of ['brush-workshop.mp4', 'from-brush-to-bloom.mp4']) {
+for (const reel of ['recording','film']) {
+    for (let i=0; i<5; i++) assert.ok(fs.existsSync(path.join(walk,reel+'-'+i+'.webp')));
+}
+for (const movie of ['brush-workshop.mp4','from-brush-to-bloom.mp4','brush-workshop-540.mp4','from-brush-to-bloom-540.mp4']) {
     const bytes = fs.readFileSync(path.join(walk,movie));
     const atoms = [];
     let offset = 0;

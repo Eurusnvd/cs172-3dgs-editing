@@ -20,6 +20,17 @@
 .watch-length {font:normal 15px/clamp(48px,4vw,62px) var(--mono);margin-left:auto}
 #video-error {position:absolute;inset:0;box-sizing:border-box;text-align:center;color:white;background:#141b28;font-size:15px;padding:24% 12px 0}
 #video-error a,#video-retry {color:white;text-decoration:underline;font:inherit}
+.movie-options,.load-message {display:flex;align-items:center;gap:10px}
+#quality {font:500 13px var(--mono);padding:7px 2px;color:var(--muted);min-height:38px}
+#quality:hover {color:var(--accent)}
+#quality option {background:var(--panel);color:var(--ink)}
+#video-preview {position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+#cue-still {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.load-message {position:relative;flex-wrap:wrap;justify-content:center;max-width:90%;background:#0a0d16e8;backdrop-filter:blur(14px);border:1px solid #fff3;color:white;padding:10px 15px;font-size:14px;border-radius:9px}
+#buffer-state::before {content:"";display:inline-block;width:.55em;height:.55em;margin-right:9px;border-radius:50%;background:var(--accent);animation:load-pulse 1.25s infinite alternate}
+@keyframes load-pulse {to{opacity:.36}}
+#use-small {pointer-events:auto;color:var(--accent);border:1px solid var(--edge);font:inherit;font-weight:600;border-radius:6px;padding:6px 10px}
+#use-small:hover {border-color:currentColor}
 .film-bar,.film-versions,.watch-actions,.paint-link,#video-file,.dorm-intro,.turn-note,.turn-controls {display:flex;align-items:center}
 .film-bar {min-height:44px;justify-content:space-between;gap:16px;margin-top:14px}
 .film-versions {gap:6px}
@@ -142,10 +153,20 @@
 @media(max-width:480px){
   .watch-actions>* {padding-inline:11px}
   .film-versions button,#video-file {padding-inline:8px;font-size:12px}
+  #quality {font-size:12px}
+  .movie-options {gap:4px}
+  #video-file span {display:none}
+  .load-message {font-size:12px;gap:6px;padding:7px 12px}
   .dorm-intro h2 {font-size:41px}
 }
 @media(max-width:385px){
+  .movie-options,.film-bar {gap:1px}
+  .film-versions button,#video-file {padding-inline:5px}
   .watch-actions>* {font-size:13px;padding-inline:8px}
   #cue-list button {font-size:14px;gap:10px}
+}
+@media(max-width:344px){
+  .film-versions button {font-size:11.5px;padding-inline:4px}
+  #quality {padding-inline:0;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.watch-disc{transition:none}}

@@ -59,7 +59,8 @@ def build(out):
         for path in ("dorm/assets/report.json", "assets/room/orbit.json", "assets/scenes/manifest.json",
                      "assets/walkthrough/chair-coverage.json"):
             add(path, text(path))
-        for name in ("brush-workshop.mp4", "from-brush-to-bloom.mp4"):
+        for name in ("brush-workshop.mp4", "from-brush-to-bloom.mp4",
+                     "brush-workshop-540.mp4", "from-brush-to-bloom-540.mp4"):
             movie = "assets/walkthrough/" + name
             add(movie, (ROOT / movie).read_bytes(), ZIP_STORED)
         for folder in ("assets", "dorm/assets"):

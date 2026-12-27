@@ -7,14 +7,18 @@
     const error = byId('video-error');
     const list = byId('cue-list');
     const download = byId('video-file');
+    const quality = byId('quality');
+    const preview = byId('video-preview');
+    const still = byId('cue-still');
+    const smaller = byId('use-small');
     const section = byId('walkthrough');
     const versions = [...section.querySelectorAll('[data-movie]')];
     const clips = {
         recording: {
-            src: 'brush-workshop.mp4', cover: 'brush-cover.webp',
+            src: 'brush-workshop.mp4', lite: 'brush-workshop-540.mp4', cover: 'brush-cover.webp', id:'recording', hd:'1080p',
             title: 'Editor recording in SuperSplat and the web viewer',
             label: 'Play recording', heading: 'Living room  /  Editor walkthrough',
-            note: 'Silent screen recording with scripted pointer actions in SuperSplat and the web viewer. We used a saved reference and a cached Tripo model, then shortened the alignment wait.',
+            note: 'Silent screen recording with scripted pointer actions in SuperSplat and an earlier version of this viewer. We used a saved reference and a cached Tripo model, then shortened the alignment wait.',
             chapters: [
                 [0, 'Select the chair', 'select'],
                 [7.22, 'Fit the replacement', 'fit'],
@@ -24,7 +28,7 @@
             ]
         },
         film: {
-            src: 'from-brush-to-bloom.mp4', cover: 'film-cover.webp',
+            src: 'from-brush-to-bloom.mp4', lite: 'from-brush-to-bloom-540.mp4', cover: 'film-cover.webp', id:'film', hd:'720p',
             title: 'From brush to bloom, a short film combining the editor and 3D renders',
             label: 'Play short film', heading: 'Living room  /  Short film',
             note: 'With sound · Editor footage transitions to rendered views. The gold under the table marks 5,029 Gaussians recovered in a separate three-object experiment. The final garden expands on eight painted flowers.',
@@ -38,6 +42,13 @@
         }
     };
     let active, current = -1, startAt = 0;
+    let request = 0, target = null, waitTimer, slowTimer;
+    const connection = navigator.connection;
+    if (!window.localDemo && (matchMedia('(max-width:720px)').matches ||
+        connection?.saveData || ['slow-2g','2g','3g'].includes(connection?.effectiveType))) {
+        quality.value = 'small';
+    }
+    quality.hidden = false;
     const stamp = seconds => '0:' + String(Math.round(seconds)).padStart(2, '0');
     function mark(at) {
         const cues = active.chapters;
@@ -52,26 +63,71 @@
         const fraction = (at - cues[i][0]) / (end - cues[i][0]);
         list.children[i].style.setProperty('--played', Math.max(0, Math.min(1, fraction)));
     }
+    // Show the chosen chapter immediately, even while the browser is waiting for a byte range.
+    function clearPreview() {
+        target = null;
+        clearTimeout(waitTimer);
+        clearTimeout(slowTimer);
+        preview.hidden = still.hidden = smaller.hidden = true;
+    }
+    function buffering(at, showStill) {
+        clearPreview();
+        target = at;
+        mark(at);
+        const chapter = current;
+        waitTimer = setTimeout(() => {
+            preview.hidden = false;
+            byId('buffer-state').textContent = 'Loading · ' + active.chapters[chapter][1];
+            if (showStill) {
+                still.hidden = true;
+                still.src = folder + active.id + '-' + chapter + '.webp';
+                still.decode().then(() => {
+                    if (!preview.hidden && current === chapter) still.hidden = false;
+                }).catch(() => {});
+            }
+        }, 180);
+        if (quality.value === 'hd' && !window.localDemo) {
+            slowTimer = setTimeout(() => { smaller.hidden = false; }, 2800);
+        }
+    }
     function unavailable() {
+        if (!video.hasAttribute('src')) return;
+        clearPreview();
         watch.hidden = true;
         error.hidden = false;
     }
-    async function play(from) {
-        if (!video.hasAttribute('src')) video.src = folder + active.src;
+    async function play(from, resume = true, chapter = true) {
+        const id = ++request;
+        const url = folder + (quality.value === 'small' ? active.lite : active.src);
+        if (video.getAttribute('src') !== url) video.src = url;
         else if (!error.hidden) video.load();
         error.hidden = watch.hidden = true;
         video.controls = true;
-        const source = active;
+        buffering(from, chapter);
         try {
+            if (!resume) video.load();
             video.currentTime = from;
-            video.focus({preventScroll:true});
-            await video.play();
+            if (resume) {
+                video.focus({preventScroll:true});
+                await video.play();
+            }
         } catch (err) {
-            if (err.name !== 'AbortError' && source === active) unavailable();
+            if (err.name !== 'AbortError' && request === id) unavailable();
         }
     }
+    quality.onchange = () => {
+        if (!video.hasAttribute('src')) return;
+        const at = !error.hidden ? startAt : video.ended ? 0 : target ?? video.currentTime;
+        play(at, !video.paused || !error.hidden, target !== null);
+    };
+    smaller.onclick = () => {
+        quality.value = 'small';
+        quality.onchange();
+    };
     function loadClip(key, chapter = 0) {
         const clip = clips[key];
+        ++request;
+        clearPreview();
         video.pause();
         video.controls = false;
         if (video.hasAttribute('src')) {
@@ -80,6 +136,7 @@
         }
         if (active !== clip) {
             active = clip;
+            quality.options[0].textContent = clip.hd;
             video.poster = folder + clip.cover;
             video.setAttribute('aria-label', clip.title);
             download.href = error.querySelector('a').href = folder + clip.src;
@@ -99,7 +156,7 @@
                 button.append(thumb, title, position);
                 button.onclick = () => {
                     startAt = time;
-                    if (video.getBoundingClientRect().top < 0) section.scrollIntoView({block:'start'});
+                    if (video.getBoundingClientRect().top < 0) video.scrollIntoView({block:'center',behavior:'instant'});
                     play(time);
                 };
                 return button;
@@ -116,8 +173,18 @@
     watch.onclick = () => play(startAt);
     byId('video-retry').onclick = () => play(startAt);
     video.addEventListener('error', unavailable);
-    for (const event of ['timeupdate','seeked','ended']) {
-        video.addEventListener(event, () => { if (watch.hidden) mark(video.currentTime); });
+    video.addEventListener('waiting', () => {
+        if (target === null && watch.hidden && error.hidden && !video.paused) buffering(video.currentTime, false);
+    });
+    video.addEventListener('pause', () => {
+        if (video.paused && !video.seeking) clearPreview();
+    });
+    for (const event of ['playing','canplay','timeupdate','seeked','ended']) {
+        video.addEventListener(event, () => {
+            if (!watch.hidden || !error.hidden || video.seeking || video.readyState < 2) return;
+            if (target !== null) clearPreview();
+            mark(video.currentTime);
+        });
     }
     for (const button of versions) {
         button.onclick = () => {

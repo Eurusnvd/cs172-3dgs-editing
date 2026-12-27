@@ -24,10 +24,10 @@
   </script>
   <link rel="stylesheet" href="palette.css?v=bloom1">
   <link rel="stylesheet" href="project.css?v=bloom1">
-  <link rel="stylesheet" href="walkthrough.css?v=bloom1">
+  <link rel="stylesheet" href="walkthrough.css?v=bloom2">
   <link rel="stylesheet" href="gallery.css?v=bloom1">
   <script src="project.js?v=room-check1" defer></script>
-  <script src="walkthrough.js?v=bloom1" defer></script>
+  <script src="walkthrough.js?v=bloom2" defer></script>
   <script src="gallery.js?v=bloom1" defer></script>
   <script src="dorm/renderer.js?v=release1" defer></script>
   <script src="dorm/demo.js?v=bloom1" defer></script>
@@ -113,6 +113,13 @@
             <span class="watch-disc"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg></span>
             <span id="watch-label">Play recording</span><span class="watch-length">0:38</span>
           </button>
+          <div id="video-preview" hidden>
+            <img id="cue-still" alt="" width="832" height="468" hidden>
+            <div class="load-message">
+              <span role="status" id="buffer-state"></span>
+              <button type="button" id="use-small" hidden>Switch to 540p</button>
+            </div>
+          </div>
           <p id="video-error" role="alert" hidden>Playback unavailable. <a href="assets/walkthrough/brush-workshop.mp4" download>Download the video</a> or <button type="button" id="video-retry">try again</button>.</p>
         </div>
         <noscript><p><a class="link" href="assets/walkthrough/brush-workshop.mp4">Play screen recording</a> · <a class="link" href="assets/walkthrough/from-brush-to-bloom.mp4">Play short film</a></p></noscript>
@@ -121,9 +128,14 @@
             <button data-movie="recording" aria-pressed="true">Screen recording</button>
             <button data-movie="film" aria-pressed="false">Short film</button>
           </div>
-          <a id="video-file" href="assets/walkthrough/brush-workshop.mp4" download aria-label="Download the screen recording as MP4">
-            <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> <span>MP4</span>
-          </a>
+          <div class="movie-options">
+            <select id="quality" aria-label="Playback resolution" title="Playback resolution" hidden>
+              <option value="hd">1080p</option><option value="small">540p</option>
+            </select>
+            <a id="video-file" href="assets/walkthrough/brush-workshop.mp4" download aria-label="Download the screen recording as MP4" title="Download the HD video">
+              <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> <span>MP4</span>
+            </a>
+          </div>
         </div>
       </div>
       <div class="cue-column">
