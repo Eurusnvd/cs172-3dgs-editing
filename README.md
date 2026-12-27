@@ -6,6 +6,22 @@ CS172 Computer Vision I · Final Project
 
 [Open the live demo](https://eurusnvd.github.io/cs172-3dgs-editing/) · [Download the offline ZIP](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip) · [Read the abstract](abstract.md)
 
+## Run on your own room photo
+
+[English setup and API guide](workflow/README.md) · [中文快速上手](workflow/README.zh-CN.md) · [Download the workflow ZIP](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/download/workflow-v1.0.0/Beyond-the-First-View-workflow.zip)
+
+The [Python workflow](workflow/) accepts a new photo and produces a Gaussian PLY. It runs SHARP, ranks objects with a rule-based agent using Grounding DINO and SlimSAM, and calls our Smart Segment graph cut. Review the cutout locally before sending it to Tripo. The agent checks the candidate against the original silhouette and depth, then repairs gaps in side views with RGB-D completion.
+
+After [installing the model environment](workflow/README.md#installation), run these commands from the `workflow` folder.
+
+```sh
+python run.py room.jpg --out runs/my-room --prepare-only
+# Inspect runs/my-room/cutout.png and set TRIPO_API_KEY before continuing.
+python run.py room.jpg --out runs/my-room --tripo api
+```
+
+The second command can spend Tripo credits. It writes `final.ply` and `report.json` under the run folder. The public path uses a textured GLB and local RGB-D repair. The [original services](workflow/README.md#research-services) remain optional for teams with access. The browser viewer never asks for API keys.
+
 ## Try the demo without installing software
 
 Download **Beyond-the-First-View.zip** from [Releases](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest), extract the entire folder and open **index.html** in desktop Chrome or Edge. You can disconnect from the internet. The release includes the three supporting scenes and both brush assets. GitHub’s automatic source archives need a local server.
@@ -17,7 +33,7 @@ Download **Beyond-the-First-View.zip** from [Releases](https://github.com/Eurusn
 
 Each browser edits a local copy. Changes reset on reload. PLY export covers the dorm scene at the selected stage, with its enabled layers. Comparison dividers, temporary highlights and brush marks in other scenes are excluded.
 
-## Run from source
+## Run the website from source
 
 With Node.js 18.3 or later, run the following in a terminal. No npm install, model server or API key is required.
 
@@ -56,7 +72,7 @@ Use `node tools/dorm.cjs --help` for layer names. The default tests check all si
 ## What runs locally
 
 - **Live** — WebGL 2 rendering, orbiting, comparisons, changing layers, brush placement, furniture threshold experiments and PLY assembly. The JavaScript worker sorts Gaussians as the camera moves.
-- **Recorded** — the agent run on the original photos, detections, Smart Segment results, Tripo candidates, alignment measurements, neural RGB-D repair and the chosen placement poses. Processing new photos requires the separate model environment, weights and generation services. This project ships the viewer and the experiments above.
+- **Recorded in the viewer** — the dorm detections, Smart Segment results, Tripo candidates, alignment measurements, neural RGB-D repair and placement poses. Use the [separate CLI](workflow/) to run the reconstruction and object editing steps on new photos.
 - **Evaluation** — the side views guided completion. Coverage and source-view appearance do not establish the true geometry of hidden surfaces.
 
 ## Supporting experiments

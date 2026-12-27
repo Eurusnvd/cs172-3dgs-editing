@@ -15,7 +15,7 @@
       location.replace('experiments.html' + (legacy.hash || '#' + legacy.searchParams.get('scene')));
     }
   </script>
-  <link rel="stylesheet" href="project.css?v=release1">
+  <link rel="stylesheet" href="project.css?v=workflow1">
   <script src="project.js?v=release1" defer></script>
   <script src="dorm/renderer.js?v=release1" defer></script>
   <script src="dorm/demo.js?v=release1" defer></script>
@@ -117,8 +117,11 @@
           <button id="layers" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg> Layers</button>
         </div>
       </aside>
-      <div class="run"><p id="run-note">Drag to orbit, scroll to zoom or Shift-drag to pan. The viewer renders each step of a recorded agent run in real time.</p>
-        <a class="link" id="offline-link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip">Download offline demo <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a>
+      <div class="run"><p id="run-note">Drag to orbit, scroll to zoom or Shift-drag to pan. This demo replays a recorded run.</p>
+        <div class="run-links">
+          <a class="link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/tree/main/workflow">Run on your own photo <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a>
+          <a class="link" id="offline-link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip">Download offline demo <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a>
+        </div>
       </div>
       <dialog id="layer-dialog" aria-labelledby="layer-title">
         <form method="dialog"><h2 id="layer-title">Scene layers</h2><button aria-label="Close layers"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
