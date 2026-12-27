@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+    if (!window.roomChecks) return;
     const rooms = window.roomChecks.rooms;
     const root = 'assets/repair/';
     const get = id => document.getElementById(id);
@@ -34,6 +35,38 @@
     let room = 'dorm';
     let angle = -22;
     const mark = get('mark');
+    const pair = get('study-pair');
+    const status = get('frame-status');
+    const retry = get('retry-frame');
+    let revision = 0;
+    // A slow or stale image must never look like evidence for the newly selected pose.
+    async function waitForPair() {
+        const token = ++revision;
+        const images = [...pair.querySelectorAll('.camera img:not([hidden])')];
+        pair.setAttribute('aria-busy','true');
+        pair.classList.remove('failed');
+        retry.hidden = status.hidden = true;
+        status.querySelector('span').textContent = 'Loading view…';
+        const timer = setTimeout(() => { if (revision === token) status.hidden = false; }, 180);
+        try {
+            await Promise.all(images.map(image => image.decode()));
+            if (token === revision) status.hidden = true;
+        } catch {
+            if (token !== revision) return;
+            pair.classList.add('failed');
+            status.querySelector('span').textContent = 'View unavailable.';
+            retry.hidden = status.hidden = false;
+        } finally {
+            clearTimeout(timer);
+            if (token === revision) pair.setAttribute('aria-busy','false');
+        }
+    }
+    retry.onclick = () => {
+        for (const image of pair.querySelectorAll('.camera img')) {
+            if (!image.naturalWidth) image.src = image.getAttribute('src');
+        }
+        waitForPair();
+    };
     function show() {
         const data = rooms[room];
         const v = data.views[angle];
@@ -54,14 +87,15 @@
             const im = get(stage), map = get(stage + '-map');
             im.width = data.width;
             im.height = data.height;
-            im.src = key + '.webp';
+            if (im.getAttribute('src') !== key + '.webp') im.src = key + '.webp';
             im.alt = names[room] + ' at ' + label + (stage === 'source' ? ' before repair' : only ? ' after object repair' : ' after object and background repair');
-            map.src = key + '.png';
+            if (map.getAttribute('src') !== key + '.png') map.src = key + '.png';
             map.hidden = !mark.checked;
             get('n-' + stage).textContent = format(v[asset]);
         }
         for (const b of document.querySelectorAll('[data-room]')) b.setAttribute('aria-pressed', b.dataset.room === room);
         for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', Number(b.dataset.view) === angle);
+        waitForPair();
     }
     function choose() {
         const id = location.hash.slice(1);
@@ -91,8 +125,10 @@
     get('full').onchange = frame;
     mark.onchange = () => {
         for (const im of document.querySelectorAll('.overlay')) im.hidden = !mark.checked;
+        waitForPair();
     };
     window.addEventListener('hashchange', choose);
-    show();
-    choose();
+    if (Object.hasOwn(names,location.hash.slice(1))) choose();
+    else show();
+    get('study-controls').disabled = false;
 })();

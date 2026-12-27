@@ -7,9 +7,9 @@
   <meta name="description" content="Inspect how much of a dorm, a sunroom and a bedroom we could restore from a single photograph. Compare the original SHARP scenes with the repairs from matched cameras.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="palette.css">
-  <link rel="stylesheet" href="assets/repair/study.css?v=stages2">
+  <link rel="stylesheet" href="assets/repair/study.css?v=stages3">
   <script defer src="assets/repair/measurements.js?v=stages2"></script>
-  <script defer src="assets/repair/compare.js?v=stages2"></script>
+  <script defer src="assets/repair/compare.js?v=stages3"></script>
 </head>
 <body>
   <header>
@@ -27,29 +27,31 @@
       </div>
       <div class="study">
         <aside>
-          <div class="rooms" role="group" aria-label="Room">
-            <button data-room="dorm" aria-pressed="true">Dorm</button>
-            <button data-room="sunroom" aria-pressed="false">Sunroom</button>
-            <button data-room="bedroom" aria-pressed="false">Bedroom</button>
-          </div>
-          <div class="pose">
-            <p class="label">Camera angle</p>
-            <div class="angles" role="group" aria-label="Camera angle">
-              <button data-view="-22" aria-pressed="true">−22°</button>
-              <button data-view="-10" aria-pressed="false">−10°</button>
-              <button data-view="0" aria-pressed="false">Front</button>
-              <button data-view="10" aria-pressed="false">+10°</button>
-              <button data-view="22" aria-pressed="false">+22°</button>
+          <fieldset disabled id="study-controls" aria-label="Room comparison controls">
+            <div class="rooms" role="group" aria-label="Room">
+              <button data-room="dorm" aria-pressed="true">Dorm</button>
+              <button data-room="sunroom" aria-pressed="false">Sunroom</button>
+              <button data-room="bedroom" aria-pressed="false">Bedroom</button>
             </div>
-          </div>
-          <div class="angles stage" role="group" aria-label="Repair stage on the right">
-            <button data-stage="objects" aria-pressed="false">Objects only</button>
-            <button data-stage="final" aria-pressed="true">Objects + background</button>
-          </div>
-          <div class="checks">
-            <label class="mark"><input type="checkbox" id="mark"> Highlight gaps <i></i></label>
-            <label class="mark"><input type="checkbox" id="full"> Full frame</label>
-          </div>
+            <div class="pose">
+              <p class="label">Camera angle</p>
+              <div class="angles" role="group" aria-label="Camera angle">
+                <button data-view="-22" aria-pressed="true">−22°</button>
+                <button data-view="-10" aria-pressed="false">−10°</button>
+                <button data-view="0" aria-pressed="false">Front</button>
+                <button data-view="10" aria-pressed="false">+10°</button>
+                <button data-view="22" aria-pressed="false">+22°</button>
+              </div>
+            </div>
+            <div class="angles stage" role="group" aria-label="Repair stage on the right">
+              <button data-stage="objects" aria-pressed="false">Objects only</button>
+              <button data-stage="final" aria-pressed="true">Objects + background</button>
+            </div>
+            <div class="checks">
+              <label class="mark"><input type="checkbox" id="mark"> Highlight gaps <i></i></label>
+              <label class="mark"><input type="checkbox" id="full"> Full frame</label>
+            </div>
+          </fieldset>
           <div class="explain" aria-live="polite" aria-atomic="true">
             <p class="label" id="context">Dorm at −22°</p>
             <p class="measure" id="measure">32,948 → 12,952</p>
@@ -57,7 +59,8 @@
             <p id="observation">Look at the window and the edge of the bed. Gaps remain at the left edge of the desk.</p>
           </div>
         </aside>
-        <div class="pair">
+        <div class="pair" id="study-pair">
+          <div id="frame-status" hidden><span role="status">Loading view…</span> <button id="retry-frame" hidden>Try again</button></div>
           <figure>
             <div class="camera"><img id="source" src="assets/repair/dorm-source--22.webp" alt="Original dorm from the left"><img class="overlay" hidden id="source-map" alt=""></div>
             <figcaption>Original SHARP <span id="n-source">32,948</span></figcaption>
