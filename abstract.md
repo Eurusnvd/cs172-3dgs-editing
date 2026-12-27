@@ -1,5 +1,13 @@
-# Repair and Paint 3D Gaussian Scenes
+# Beyond the First View
 
-**CS172 Computer Vision I · Final Project**
+**Object-Level Completion and Agent-Assisted Editing of 3D Gaussian Scenes**
 
-We present a workflow for repairing and painting 3D Gaussian scenes. A room reconstructed from a single photo can look convincing from the input view, yet reveal missing surfaces and stretched colors when the camera moves. We use Smart Segment selections and Tripo assets to rebuild two armchairs and a table. A rule-based agent checks placement against silhouettes and depth across three views, then restores source Gaussians where replacement opens gaps. We extend the floor and wall using completed RGB-D views and approximate the distant landscape on a separate plane. In a second room, we examine how depth-guided completion fills gaps around a window. Finally, a surface brush places 3D Gaussian assets along a stroke. We demonstrate it on a scanned tree stump and let visitors paint on all three scenes, orbit the camera and compare edits from the same viewpoint. In a dorm reconstruction study, we first preserve the photographed furniture and belongings and recover missing surfaces. We align Tripo candidates for the detected original objects, accept compatible unseen geometry after silhouette, depth and appearance checks, and add guarded RGB-D background patches. The recovered original room then becomes the basis for scene composition with a bedroom style reference. A Grounding DINO and rule-based agent identifies movable objects and supporting furniture, invokes Smart Segment, generates four reference-derived Tripo assets, and runs neural RGB-D completion via FLUX, LDCM, and SHARP on the removed region and two side views. It selects placements using surface estimates and multi-view visibility checks. The live demo exposes the saved execution and independent object and background layers.
+CS172 Computer Vision I · Final Project
+
+A single photo gives us a room we can look around. Move the camera, though, and gaps appear beside the furniture. Remove a shirt from the bed and the fabric underneath is missing. We built a workflow for completing and editing 3D Gaussian scenes while preserving the original view.
+
+Starting from a SHARP reconstruction, Smart Segment maps image masks to editable groups of 3D Gaussians. We align Tripo models to the original objects using silhouettes and depth, check the fit against visible surfaces, and add compatible geometry behind them. We use RGB-D completion to fill exposed background regions.
+
+In our dorm room experiment, a rule-based agent accepts four of five furniture candidates and keeps the original desk lamp after a poor match. We then remove clothing, repair the bedding and place four objects from a second photograph. A separate brush tool lets artists paint directly on scanned or generated surfaces. Our comparisons measure coverage and preservation of the original rendering. A single photograph cannot verify hidden geometry.
+
+[Explore the dorm room](https://eurusnvd.github.io/cs172-3dgs-editing/) · [Inspect the execution record](https://eurusnvd.github.io/cs172-3dgs-editing/dorm/assets/report.json)

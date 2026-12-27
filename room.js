@@ -363,6 +363,13 @@ for (const button of scenePicker.querySelectorAll('button')) {
 function sceneUI(name) {
     room.classList.remove('other-loading');
     activeScene=name;
+    const titles={room:'Furniture replacement',stump:'Gaussian painting',window:'RGB-D completion'};
+    const [first,...rest]=titles[name].split(' ');
+    const heading=document.querySelector('#project-title');
+    const emphasis=document.createElement('em');
+    emphasis.textContent=rest.join(' ');
+    heading.replaceChildren(first+' ',emphasis);
+    document.title=titles[name]+' · Beyond the First View';
     const isRoom=name==='room';
     const info=sceneInfo[name];
     agentPanel.hidden=!isRoom;

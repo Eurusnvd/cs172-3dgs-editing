@@ -136,10 +136,25 @@ function pick({pose, mode, u, v, size, brush}) {
     return {origin, axes:[right,down,back], size, brush};
 }
 
-async function fetchData(url) {
+async function fetchData(url, bytes) {
     const response = await fetch(url);
     if (!response.ok) throw Error('Scene request failed');
-    const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+    let body = response.body;
+    if (bytes) {
+        let loaded = 0, progress = 0;
+        body = body.pipeThrough(new TransformStream({
+            transform(chunk, controller) {
+                loaded += chunk.byteLength;
+                const percent = Math.min(100, Math.floor(loaded * 100 / bytes));
+                if (percent > progress) {
+                    progress = percent;
+                    self.postMessage({progress});
+                }
+                controller.enqueue(chunk);
+            }
+        }));
+    }
+    const stream = body.pipeThrough(new DecompressionStream('gzip'));
     return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
@@ -154,7 +169,7 @@ function status(message) {
 }
 
 async function loadScene(data) {
-    const raw = await fetchData(data.path);
+    const raw = await fetchData(data.path, data.bytes);
     scene = data.scene;
     if (!strokes.has(scene)) strokes.set(scene,[]);
     unpack(raw,data.count);
