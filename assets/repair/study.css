@@ -86,3 +86,15 @@ footer{padding:30px 0;font-size:15px}
  .zoom{position:static}table{font-size:15px}h2{margin-bottom:22px}
 }
 @media(max-width:410px){nav a:last-child{display:none}.brand{font-size:22px}footer{font-size:13px}table{font-size:14px}}
+
+.camera{overflow:hidden}
+.camera img{transform-origin:top left;transform:scale(var(--zoom,1)) translate(var(--x,0%),var(--y,0%))}
+.checks{display:flex;flex-wrap:wrap;gap:10px 20px}
+.checks input{margin:0;width:17px;height:17px;accent-color:var(--gold)}
+.stage{margin:0 0 16px}.stage button{flex:auto;font-size:14px}.stage [aria-pressed=true]{background:var(--raised);box-shadow:inset 0 0 0 1px var(--gold);color:var(--ink)}
+#stage-label{font:inherit;color:inherit}
+.pose{margin:19px 0 9px}
+.explain{margin-top:20px;padding-top:19px}
+@media(max-width:940px){.stage button,.checks label{font-size:13px}.checks{gap:6px 12px}}
+@media(max-width:760px){.pose{margin:10px 0 5px}.stage{margin-bottom:10px}.checks{gap:10px 28px}.explain{margin-top:13px;padding-top:12px}}
+@media(max-width:410px){table{font-size:12px}.checks{gap:6px 16px}}

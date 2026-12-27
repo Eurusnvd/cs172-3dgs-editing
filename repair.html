@@ -7,9 +7,9 @@
   <meta name="description" content="Inspect how much of a dorm, a sunroom and a bedroom we could restore from a single photograph. Compare the original SHARP scenes with the repairs from matched cameras.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="palette.css">
-  <link rel="stylesheet" href="assets/repair/study.css">
-  <script defer src="assets/repair/measurements.js"></script>
-  <script defer src="assets/repair/compare.js"></script>
+  <link rel="stylesheet" href="assets/repair/study.css?v=stages2">
+  <script defer src="assets/repair/measurements.js?v=stages2"></script>
+  <script defer src="assets/repair/compare.js?v=stages2"></script>
 </head>
 <body>
   <header>
@@ -23,7 +23,7 @@
           <p class="label">CS172 &nbsp; / &nbsp; Room restoration</p>
           <h1 id="question">What did we <em>repair?</em></h1>
         </div>
-        <p>All three rooms had fewer gaps after repair. At 10° to either side, every pixel reached our coverage threshold. At 22°, parts of each room were still missing.</p>
+        <p>Compare the original scene with each stage of repair. The close-ups use the same crop on both sides. Choose Full frame to see every pixel we counted.</p>
       </div>
       <div class="study">
         <aside>
@@ -42,11 +42,18 @@
               <button data-view="22" aria-pressed="false">+22°</button>
             </div>
           </div>
-          <label class="mark"><input type="checkbox" id="mark"> Highlight gaps <i></i></label>
+          <div class="angles stage" role="group" aria-label="Repair stage on the right">
+            <button data-stage="objects" aria-pressed="false">Objects only</button>
+            <button data-stage="final" aria-pressed="true">Objects + background</button>
+          </div>
+          <div class="checks">
+            <label class="mark"><input type="checkbox" id="mark"> Highlight gaps <i></i></label>
+            <label class="mark"><input type="checkbox" id="full"> Full frame</label>
+          </div>
           <div class="explain" aria-live="polite" aria-atomic="true">
             <p class="label" id="context">Dorm at −22°</p>
             <p class="measure" id="measure">32,948 → 12,952</p>
-            <p class="units">Pixels below 0.5 opacity in this view</p>
+            <p class="units">Pixels below 0.5 opacity in the full frame</p>
             <p id="observation">Look at the window and the edge of the bed. Gaps remain at the left edge of the desk.</p>
           </div>
         </aside>
@@ -57,7 +64,7 @@
           </figure>
           <figure>
             <div class="camera"><img id="final" src="assets/repair/dorm-final--22.webp" alt="Restored dorm from the left"><img class="overlay" hidden id="final-map" alt=""></div>
-            <figcaption>After repair <span id="n-final">12,952</span></figcaption>
+            <figcaption><span id="stage-label">After repair</span> <span id="n-final">12,952</span></figcaption>
           </figure>
         </div>
       </div>
@@ -69,20 +76,20 @@
       <div class="cols">
         <div>
           <p>We counted pixels with opacity below 0.5 over the entire frame at −22°, −10°, +10° and +22°. The figures add up all four views, so the same surface can contribute more than once. We excluded the front view.</p>
-          <p>The three rooms used different repair angles and background methods. Each row compares the same room before and after repair.</p>
-          <a class="download" href="assets/repair/measurements.json" download>Download per-view measurements ↓</a>
+          <p>The object stage reduced this count by 13,298 in the dorm, 14 in the sunroom and zero in the bedroom. Surfaces behind existing objects can change their shape without bringing more pixels above the opacity threshold. Background repair accounted for most of the change in the last two rooms.</p>
+          <a class="download" href="assets/repair/measurements.json?v=stages2" download>Download per-view measurements ↓</a>
         </div>
         <div>
           <table>
             <caption>Low-coverage pixels across four views</caption>
-            <thead><tr><th scope="col">Room</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Drop</th></tr></thead>
+            <thead><tr><th scope="col">Room</th><th scope="col">Before</th><th scope="col">Objects</th><th scope="col">Final</th><th scope="col">Drop</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><a href="#dorm">Dorm</a></th><td>51,609</td><td>20,432</td><td>60.4%</td></tr>
-              <tr><th scope="row"><a href="#sunroom">Sunroom</a></th><td>17,090</td><td>13,689</td><td>19.9%</td></tr>
-              <tr><th scope="row"><a href="#bedroom">Bedroom</a></th><td>24,969</td><td>20,344</td><td>18.5%</td></tr>
+              <tr><th scope="row"><a href="#dorm">Dorm</a></th><td>51,609</td><td>38,311</td><td>20,432</td><td>60.4%</td></tr>
+              <tr><th scope="row"><a href="#sunroom">Sunroom</a></th><td>17,090</td><td>17,076</td><td>13,689</td><td>19.9%</td></tr>
+              <tr><th scope="row"><a href="#bedroom">Bedroom</a></th><td>24,969</td><td>24,969</td><td>20,344</td><td>18.5%</td></tr>
             </tbody>
           </table>
-          <p class="note">All remaining low-coverage pixels in this test came from the two 22° views. The highlight uses the renderer’s opacity values, so a dark surface with full coverage stays unmarked.</p>
+          <p class="note">“Objects” includes only object repairs. “Final” adds background patches. The percentage is the total decrease from the original scene. The three rooms used different repair methods and angles.</p>
         </div>
       </div>
     </section>
