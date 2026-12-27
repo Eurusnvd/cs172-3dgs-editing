@@ -1,0 +1,25 @@
+BEYOND THE FIRST VIEW
+CS172 Computer Vision I
+
+1. Extract the entire ZIP. Leave the files and folders together.
+2. Open index.html in a recent desktop Chrome or Edge. No installation or login.
+3. Click Compare and drag the divider. Rotate the right image to inspect the window.
+4. Select Redesign and press Replay. Open Layers to choose the objects and export a PLY.
+5. Open experiments.html to paint on the tree stump or inspect the other rooms.
+
+The viewer renders on your computer. It can work offline. External references
+and GitHub links need a connection. Each person works on their own copy.
+
+If only still images appear, check WebGL 2 and hardware acceleration. If a
+managed browser blocks local scripts, serve this folder over loopback HTTP
+with Node 18.3+ by running node tools/preview.cjs in a terminal.
+
+To repeat the object acceptance checks and save a scene with Node 18.3+,
+open a terminal in this folder and run the following commands.
+
+node tools/test.cjs
+node tools/dorm.cjs --stage redesigned --omit panda --out my-room.ply
+
+Use a fresh output filename. A PLY takes up to 145 MB.
+The inputs are compressed records of the dorm experiment. New photo inference,
+model weights, lab services and live collaboration are outside this package.

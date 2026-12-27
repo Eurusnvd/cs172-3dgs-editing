@@ -137,7 +137,7 @@ function pick({pose, mode, u, v, size, brush}) {
 }
 
 async function fetchData(url, bytes) {
-    const response = await fetch(url);
+    const response = await (self.localBinary ? self.localBinary(url) : fetch(url));
     if (!response.ok) throw Error('Scene request failed');
     let body = response.body;
     if (bytes) {
@@ -178,6 +178,20 @@ async function loadScene(data) {
     self.postMessage({loaded:scene});
 }
 
+// Decode on demand so normal viewing doesn't retain another 50 MB buffer.
+async function exportScene(mode) {
+    try {
+        if (typeof DormLayers === 'undefined') importScripts('compose.js?v=1');
+        const raw = await fetchData('assets/scene.bin');
+        const summary = DormLayers.describe(raw, mode);
+        const file = new Blob([...DormLayers.ply(raw, mode, summary.count)],
+            {type: 'application/octet-stream'});
+        self.postMessage({file, exported:summary.count, stage:mode.stage});
+    } catch (error) {
+        self.postMessage({exportError:error.message});
+    }
+}
+
 async function paint(data) {
     const list = strokes.get(scene);
     if (data.action==='undo') list.pop();
@@ -197,6 +211,7 @@ async function paint(data) {
 let queue=Promise.resolve();
 self.onmessage = ({data}) => {
     queue=queue.then(()=>{
+        if (data.exportMode) return exportScene(data.exportMode);
         if (data.forward) return sort(data);
         if (data.action) return paint(data);
         return loadScene(data);

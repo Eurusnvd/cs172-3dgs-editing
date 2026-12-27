@@ -137,7 +137,7 @@ function pick({pose, mode, u, v, size, brush}) {
 }
 
 async function fetchData(url) {
-    const response = await fetch(url);
+    const response = await (self.localBinary ? self.localBinary(url) : fetch(url));
     if (!response.ok) throw Error('Scene request failed');
     const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
     return new Uint8Array(await new Response(stream).arrayBuffer());

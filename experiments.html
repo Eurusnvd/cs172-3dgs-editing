@@ -7,11 +7,11 @@
     <meta name="theme-color" content="#f6f5ee">
     <title>Experiments · Beyond the First View</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="style.css?v=first1">
+    <link rel="stylesheet" href="style.css?v=release1">
     <script>
         // A static host may redirect .html to an extensionless URL and drop the query.
         const initial = new URL(location.href);
-        if (['#room', '#window', '#stump'].includes(initial.hash)) {
+        if (location.protocol!=='file:' && ['#room', '#window', '#stump'].includes(initial.hash)) {
             initial.searchParams.set('scene', initial.hash.slice(1));
             initial.hash = '';
             history.replaceState(null, '', initial);
@@ -19,8 +19,8 @@
     </script>
     <script src="assets/room/room-data.js" defer></script>
     <script src="site.js" defer></script>
-    <script src="orbit.js?v=paint1" defer></script>
-    <script src="room.js?v=first1" defer></script>
+    <script src="orbit.js?v=release1" defer></script>
+    <script src="room.js?v=release1" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>

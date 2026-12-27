@@ -45,7 +45,7 @@ const sceneInfo = {
     }
 };
 let activeScene='room', painting=false, shape='flower', marks=0;
-const initialScene = new URLSearchParams(location.search).get('scene');
+const initialScene = window.localDemo?.scene || new URLSearchParams(location.search).get('scene');
 if (initialScene==='window' || initialScene==='stump') {
     loading.textContent='Loading '+(initialScene==='stump'?'tree stump':'window room')+'…';
     room.classList.add('other-loading');
@@ -407,7 +407,7 @@ mountOrbit({
         const url = new URL(location.href);
         if (name==='room') url.searchParams.delete('scene');
         else url.searchParams.set('scene',name);
-        history.replaceState(null,'',url);
+        if(location.protocol!=='file:')history.replaceState(null,'',url);
         pendingScene(false);
         tryStump.hidden = scenePicker.hidden = canvas.hidden = orbitTools.hidden = false;
         room.classList.add('live');

@@ -168,7 +168,7 @@ function setPhase(next,initial=false){
         if(restore)url.searchParams.delete('phase');
         else url.searchParams.set('phase','edit');
         if(url.hash)url.hash='demo';
-        history.replaceState(null,'',url);
+        if(location.protocol!=='file:')history.replaceState(null,'',url);
     }
 }
 function setupLayers(){
@@ -198,17 +198,34 @@ function fail(error){
 }
 async function start(){
     try{
-        const response=await fetch(base+'report.json');
-        if(!response.ok)throw Error('Report unavailable');
-        meta=await response.json();
+        if(window.localDemo)meta=window.localDemo.report;
+        else {
+            const response=await fetch(base+'report.json');
+            if(!response.ok)throw Error('Report unavailable');
+            meta=await response.json();
+        }
         setupLayers();
         window.showResults(meta);
         renderer=createRenderer(canvas);
-        worker=new Worker('dorm/orbit-worker.js?v=first1');
+        worker=window.localDemo?.worker('dorm') || new Worker('dorm/orbit-worker.js?v=release1');
         worker.onerror=fail;
         worker.onmessage=({data})=>{
             try{
                 if(data.error)return fail(data.error);
+                if(data.file||data.exportError){
+                    $('#export-ply').disabled=false;
+                    if(data.exportError){
+                        $('#export-status').textContent='Could not export this scene. Try again or use the command line.';
+                        return;
+                    }
+                    const link=document.createElement('a');
+                    link.href=URL.createObjectURL(data.file);
+                    link.download='dorm-'+labels[data.stage].toLowerCase().replaceAll(' ','-')+'.ply';
+                    link.click();
+                    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+                    $('#export-status').textContent='Prepared '+data.exported.toLocaleString('en-US')+' Gaussians · '+(data.file.size/1e6).toFixed(1)+' MB.';
+                    return;
+                }
                 if(data.progress){
                     $('#loading').textContent=data.progress===100?'Preparing 3D scene…':'Loading 3D · '+data.progress+'%';
                     return;
@@ -257,7 +274,20 @@ $('#next-phase').onclick=()=>{
     setPhase(phase==='restore'?'edit':'restore');
     if($('#demo').getBoundingClientRect().top<0)$('#demo').scrollIntoView();
 };
-$('#layers').onclick=()=>$('#layer-dialog').showModal();
+$('#layers').onclick=()=>{
+    stop();
+    if(!$('#export-ply').disabled)$('#export-status').textContent=labels[stage]+'. Allow up to 145 MB. Selection highlights are excluded.';
+    $('#layer-dialog').showModal();
+};
+$('#layer-dialog').addEventListener('change',()=>{
+    if(!$('#export-ply').disabled)$('#export-status').textContent='Export '+labels[stage].toLowerCase()+' with these layers. Allow up to 145 MB.';
+});
+$('#export-ply').onclick=()=>{
+    if(!ready)return;
+    $('#export-ply').disabled=true;
+    $('#export-status').textContent='Preparing the PLY file…';
+    worker.postMessage({exportMode:mode()});
+};
 $('#layer-dialog').onclick=e=>{if(e.target===$('#layer-dialog')){
     const b=e.target.getBoundingClientRect();
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();

@@ -146,13 +146,11 @@ async function mountOrbit({canvas, divider, ready, changed, painted, fail, loadF
     try {
         const renderer = createRenderer(canvas);
         listen(canvas,'webglcontextlost',fallback);
-        const response = await fetch('assets/room/orbit.json');
-        if (!response.ok) throw Error('Missing room description');
-        const meta = await response.json();
+        const meta = window.localDemo?.room || await (await fetch('assets/room/orbit.json')).json();
         if (stopped) return;
-        const scenes = await (await fetch('assets/scenes/manifest.json')).json();
+        const scenes = window.localDemo?.scenes || await (await fetch('assets/scenes/manifest.json')).json();
         scenes.room = meta;
-        worker = new Worker('orbit-worker.js?v=paint1');
+        worker = window.localDemo?.worker('lab') || new Worker('orbit-worker.js?v=release1');
         worker.onerror = fallback;
         let mode, pose, pending, frame, settle, loaded = false, sorting = false;
         let current = 'room', loading = false, pen, lastStamp;
@@ -344,7 +342,7 @@ async function mountOrbit({canvas, divider, ready, changed, painted, fail, loadF
             }
             draw();
         };
-        const requested = new URLSearchParams(location.search).get('scene');
+        const requested = window.localDemo?.scene || new URLSearchParams(location.search).get('scene');
         load(['stump','window'].includes(requested) ? requested : 'room');
     } catch (error) {
         fallback(error);

@@ -15,10 +15,10 @@
       location.replace('experiments.html' + (legacy.hash || '#' + legacy.searchParams.get('scene')));
     }
   </script>
-  <link rel="stylesheet" href="project.css?v=first1">
-  <script src="project.js?v=first1" defer></script>
-  <script src="dorm/renderer.js?v=first1" defer></script>
-  <script src="dorm/demo.js?v=first1" defer></script>
+  <link rel="stylesheet" href="project.css?v=release1">
+  <script src="project.js?v=release1" defer></script>
+  <script src="dorm/renderer.js?v=release1" defer></script>
+  <script src="dorm/demo.js?v=release1" defer></script>
 </head>
 <body id="top">
   <svg aria-hidden="true" width="0" height="0" class="sprites"><defs>
@@ -117,10 +117,12 @@
           <button id="layers" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg> Layers</button>
         </div>
       </aside>
-      <p id="run-note">Drag to orbit, scroll to zoom or Shift-drag to pan. The viewer renders each step of a recorded agent run in real time.</p>
+      <div class="run"><p id="run-note">Drag to orbit, scroll to zoom or Shift-drag to pan. The viewer renders each step of a recorded agent run in real time.</p>
+        <a class="link" id="offline-link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip">Download offline demo <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a>
+      </div>
       <dialog id="layer-dialog" aria-labelledby="layer-title">
         <form method="dialog"><h2 id="layer-title">Scene layers</h2><button aria-label="Close layers"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
-        <p>Choose which additions appear in the 3D view. Your changes last until you reload.</p>
+        <p>Toggle additions to the room. Export saves the current stage and active layers as a quantized 3D Gaussian scene.</p>
         <fieldset id="restore-controls"><legend>Original room</legend>
           <label><input type="checkbox" id="restore-background" checked> RGB-D background and window</label>
           <div id="restore-assets"></div><small>The original white lamp stays in place.</small>
@@ -129,6 +131,8 @@
           <label><input type="checkbox" id="background" checked> Repaired bed surface</label>
           <div id="asset-list"></div>
         </fieldset>
+        <button type="button" id="export-ply">Export scene as PLY <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></button>
+        <p id="export-status" role="status"></p>
       </dialog>
     </section>
 

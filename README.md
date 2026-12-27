@@ -4,24 +4,72 @@
 
 CS172 Computer Vision I · Final Project
 
-[Explore the dorm](https://eurusnvd.github.io/cs172-3dgs-editing/) · [Redesign with a reference](https://eurusnvd.github.io/cs172-3dgs-editing/?phase=edit#demo) · [Methods](https://eurusnvd.github.io/cs172-3dgs-editing/#methods) · [Abstract](abstract.md)
+[Open the live demo](https://eurusnvd.github.io/cs172-3dgs-editing/) · [Download the offline ZIP](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip) · [Read the abstract](abstract.md)
 
-## One room, two experiments
+## Try the demo without installing software
 
-1. Reconstruct the original room from a single photograph. Orbit the scene and use **Compare** to inspect the initial SHARP rendering and the restored room from the same camera.
-2. Redesign the restored room. Remove clothing, reconstruct the exposed bedding, and place four decorations from a second photograph. **Compare** now uses the restored room as the baseline.
+Download **Beyond-the-First-View.zip** from [Releases](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest), extract the entire folder and open **index.html** in desktop Chrome or Edge. You can disconnect from the internet. The release includes the three supporting scenes and both brush assets. GitHub’s automatic source archives need a local server.
 
-**Replay** walks through a recorded run. **Layers** toggles individual additions. The browser renders Gaussian data in WebGL 2. The rule-based agent and model inference ran offline. Fallback images show recorded stages where live 3D is unavailable.
+1. Turn the reconstructed dorm to +26°. Press **Compare** and drag the divider across the window. Both views use the same camera.
+2. Choose **Redesign** and press **Replay**. Pause at **Repair the bedding** to inspect the surface before the cushions arrive. The comparison now starts from the restored dorm.
+3. Open **Layers**, choose the objects you want and click **Export scene as PLY**. Share the exported scene or open it in a Gaussian splat editor. Allow up to 145 MB per export.
+4. Open **experiments.html** and select **Tree stump**. Choose **Paint**, draw on the bark, then switch to **Orbit** to inspect the brush marks.
 
-The [execution record](dorm/assets/report.json) includes candidate fit checks and matched-camera coverage measurements. The side views guided completion, and unseen geometry remains an estimate.
+Each browser edits a local copy. Changes reset on reload. PLY export covers the dorm scene at the selected stage, with its enabled layers. Comparison dividers, temporary highlights and brush marks in other scenes are excluded.
+
+## Run from source
+
+With Node.js 18.3 or later, run the following in a terminal. No npm install, model server or API key is required.
+
+```sh
+git clone https://github.com/Eurusnvd/cs172-3dgs-editing.git
+cd cs172-3dgs-editing
+npm start
+```
+
+Open [127.0.0.1:8000](http://127.0.0.1:8000/). If that port is in use, run `node tools/preview.cjs 0` to select a free one. Press Ctrl+C to stop. Python users can also serve the source folder with `python -m http.server 8000 --bind 127.0.0.1`.
+
+## Reassemble the dorm and test a different decision
+
+The command line runs on CPU, including in the extracted offline release. It re-evaluates the object acceptance rules against the [recorded measurements](dorm/assets/report.json), combines the selected Gaussian layers, and optionally writes a binary PLY. Run each export with a fresh filename.
+
+```sh
+npm test
+node tools/dorm.cjs --stage restored
+node tools/dorm.cjs --stage restored --min-iou 0.80 --out stricter.ply
+node tools/dorm.cjs --stage redesigned --omit panda --omit donut --out my-room.ply
+```
+
+At 0.60 the chair passes. At 0.80 its 0.681 silhouette IoU fails and 145,429 added splats drop out. The source chair stays. The background remains fixed in this comparison. The white desk lamp failed the original checks and has no extra geometry in the package.
+
+| Stage | Contents | Default splat count |
+| --- | --- | ---: |
+| source | Initial SHARP room | 1,179,648 |
+| objects | Source and four accepted object layers | 1,623,043 |
+| restored | Objects with the completed background | 1,750,098 |
+| removed | Restored dorm with clothing removed | 1,731,265 |
+| repaired | Repaired bedding before placement | 1,778,938 |
+| redesigned | Four added decorations | 2,524,366 |
+
+Use `node tools/dorm.cjs --help` for layer names. The default tests check all six stages, candidate decisions, layer counts, finite PLY values and unit quaternions. The exporter decodes the public quantized data to degree-zero Gaussian PLY with DC color, opacity logits, log scales and normalized rotations. It preserves the scene coordinates and approximates the original values.
+
+## What runs locally
+
+- **Live** — WebGL 2 rendering, orbiting, comparisons, changing layers, brush placement, furniture threshold experiments and PLY assembly. The JavaScript worker sorts Gaussians as the camera moves.
+- **Recorded** — the agent run on the original photos, detections, Smart Segment results, Tripo candidates, alignment measurements, neural RGB-D repair and the chosen placement poses. Processing new photos requires the separate model environment, weights and generation services. This project ships the viewer and the experiments above.
+- **Evaluation** — the side views guided completion. Coverage and source-view appearance do not establish the true geometry of hidden surfaces.
 
 ## Supporting experiments
 
-- [Smart Segment](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#selection) demonstrates how a stroke becomes a selection of 3D Gaussians.
-- [Furniture replacement](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#room) compares object placements in a living room.
+- [Smart Segment](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#selection) shows the stroke, image mask and resulting 3D selection.
+- [Furniture replacement](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#room) compares candidate placements.
 - [RGB-D completion](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#window) fills gaps near a window.
 - [Gaussian painting](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#stump) places custom brushes on a scanned tree stump.
 
-## Local preview
+## Contributing and rebuilding the release
 
-This repository contains the website, viewer code and recorded demo assets. Serve the repository over HTTP, for example with `python -m http.server 8000`, then visit [localhost](http://localhost:8000/). No model server or API key is required.
+Fork the repository, create a branch, and run `npm test` before submitting a pull request. For viewer changes, include the scene, browser and steps to reproduce. Keep personal photos, model weights, access keys, private service addresses and generated PLY files out of commits.
+
+From a source checkout, run `python tools/package.py` with Python 3.9+ to create `dist/Beyond-the-First-View.zip`. The packer checks scene lengths and ZIP integrity. It wraps each compressed binary as a local script so a file-based browser session can load each scene on demand.
+
+If the browser shows still frames, check WebGL 2, hardware acceleration and available memory. A managed browser may block local scripts. Use the loopback server or the published website in that case.

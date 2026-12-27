@@ -1,0 +1,14 @@
+{
+  "name": "beyond-the-first-view",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CS172 interactive 3D Gaussian scene viewer and dorm recomposition tools",
+  "scripts": {
+    "start": "node tools/preview.cjs",
+    "test": "node tools/test.cjs",
+    "dorm": "node tools/dorm.cjs"
+  },
+  "engines": {
+    "node": ">=18.3"
+  }
+}
