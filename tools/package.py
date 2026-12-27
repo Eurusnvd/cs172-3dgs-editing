@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "Beyond-the-First-View"
 TEXT = [
-    "index.html", "experiments.html", "abstract.md", "README.md", "project.js",
+    "index.html", "dorm-view.html", "experiments.html", "abstract.md", "README.md", "project.js",
     "project.css", "site.js", "room.js", "style.css", "orbit.js", "orbit-worker.js",
     "palette.css", "gallery.css", "gallery.js", "walkthrough.css", "walkthrough.js",
     "repair.html", "assets/repair/study.css", "assets/repair/compare.js",

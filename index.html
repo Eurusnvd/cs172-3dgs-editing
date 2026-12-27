@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beyond the First View · CS172 Computer Vision I</title>
-  <meta name="description" content="Watch a brush stroke select a chair in 3D, inspect its missing side and paint flowers on fabric. Explore a dorm reconstructed and redesigned from photographs.">
+  <meta name="description" content="Select a chair in a 3D Gaussian scene, inspect its missing side and paint flowers on the tablecloth with a 3D brush.">
   <meta name="theme-color" content="#0c0e16">
   <meta property="og:title" content="Beyond the First View">
   <meta property="og:description" content="Brush over an armchair, turn to see the missing side and paint flowers on the tablecloth. An interactive study of 3D Gaussian scenes.">
@@ -15,22 +15,22 @@
   <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <script>
-    // Keep links shared before the dorm became the main demonstration.
-    const legacy = new URL(location.href);
-    if (['room','window','stump'].includes(legacy.searchParams.get('scene')) ||
-        ['#brush','#selection','#armchair','#scene-completion','#other-results','#repair'].includes(legacy.hash)) {
-      location.replace('experiments.html' + (legacy.hash || '#' + legacy.searchParams.get('scene')));
+    const oldLink = new URL(location.href);
+    const lab = ['room','window','stump'].includes(oldLink.searchParams.get('scene'));
+    if (lab || ['#paint','#brush','#selection','#armchair','#scene-completion','#other-results','#repair','#results','#chair-coverage'].includes(oldLink.hash)) {
+      const dest = {'#brush':'#paint','#selection':'#method','#armchair':'#method','#scene-completion':'#window','#other-results':'#results','#repair':'#room','#chair-coverage':'#chair-coverage'};
+      location.replace('experiments.html' + (dest[oldLink.hash] || oldLink.hash || '#' + oldLink.searchParams.get('scene')));
+    } else if (oldLink.hash==='#demo' || oldLink.searchParams.has('phase')) {
+      location.replace('dorm-view.html'+oldLink.search+'#demo');
     }
   </script>
   <link rel="stylesheet" href="palette.css?v=bloom1">
   <link rel="stylesheet" href="project.css?v=bloom1">
   <link rel="stylesheet" href="walkthrough.css?v=bloom2">
   <link rel="stylesheet" href="gallery.css?v=bloom1">
-  <script src="project.js?v=room-check1" defer></script>
-  <script src="walkthrough.js?v=bloom2" defer></script>
-  <script src="gallery.js?v=bloom1" defer></script>
-  <script src="dorm/renderer.js?v=release1" defer></script>
-  <script src="dorm/demo.js?v=bloom1" defer></script>
+  <script src="project.js?v=brush3" defer></script>
+  <script src="walkthrough.js?v=brush3" defer></script>
+  <script src="gallery.js?v=brush3" defer></script>
 </head>
 <body id="top">
   <svg aria-hidden="true" width="0" height="0" class="sprites"><defs>
@@ -57,7 +57,9 @@
     <button id="menu" hidden aria-expanded="false" aria-controls="navigation"><span>Menu</span><i></i></button>
     <nav aria-label="Project" id="navigation">
       <a href="#walkthrough">Walkthrough</a>
-      <a href="experiments.html#paint">3D brush</a><a href="#demo">3D demo</a><a href="#methods">Methods</a><a href="#results">Results</a><a href="#abstract">Abstract</a>
+      <a href="#methods">How it works</a>
+      <a href="experiments.html#room">Repair a room</a>
+      <a href="experiments.html#paint">3D brush</a>
     </nav>
     <a class="repo" href="https://github.com/Eurusnvd/cs172-3dgs-editing">GitHub <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a>
   </header>
@@ -73,10 +75,10 @@
         <div class="hero-text">
           <p class="kicker">Final project <span></span> 3D Gaussian splatting</p>
           <h1 id="title">Beyond the <em>First View</em></h1>
-          <p class="subtitle">Object-level completion and agent&#8209;assisted editing of 3D Gaussian scenes.</p>
+          <p class="subtitle">Select a chair with one stroke, restore its missing side and paint flowers on the tablecloth.</p>
           <div class="hero-links">
-            <a data-watch href="#watch-select" class="start-watch"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg>Watch walkthrough <span>0:38</span></a>
-            <a href="repair.html" class="start-compare">Compare rooms <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a>
+            <a class="start-watch" href="experiments.html#paint">Try the 3D brush <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            <a data-watch href="#watch-select" class="start-compare"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg>Watch the edit · 0:38</a>
           </div>
         </div>
       </div>
@@ -100,7 +102,7 @@
           <p class="kicker">01 &nbsp; / &nbsp; Walkthrough</p>
           <h2 id="screening-title">From brush to <em>bloom</em></h2>
         </div>
-        <p>Select an armchair, restore its missing side, then paint flowers on the tablecloth. Pick any step to watch it in the editor.</p>
+        <p>Choose a chapter or drag the chair through 90° to see what the original photo missed.</p>
       </div>
       <div class="screen-column">
         <div class="player">
@@ -152,7 +154,7 @@
           <a class="paint-link" href="experiments.html#paint">Try the brush <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
         </div>
       </div>
-      <p id="walk-caption">Recorded in SuperSplat and our web viewer. The chair uses a saved reference and a cached Tripo model. We shortened the wait for alignment.</p>
+      <p id="walk-caption">SuperSplat and our web viewer. We used a saved chair model and shortened the wait for alignment.</p>
     </section>
 
     <dialog id="chair-study" aria-labelledby="chair-title">
@@ -177,111 +179,22 @@
       <p class="turn-detail" id="chair-detail">The left view dims stray splats from the carpet and wall.</p>
     </dialog>
 
-    <div class="wrap dorm-intro"><p class="kicker">02 &nbsp; / &nbsp; Interactive 3D demo</p>
-      <h2>A dorm from <em>one photo</em></h2>
-      <a class="link" href="experiments.html#room">Explore the living room <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-    </div>
-    <section class="wrap demo" id="demo" aria-label="Interactive dorm reconstruction and redesign">
-      <div class="phases" role="group" aria-label="Dorm experiment">
-        <button data-phase="restore" aria-pressed="true"><span>01</span> Reconstruct</button>
-        <button data-phase="edit" aria-pressed="false"><span>02</span> Redesign</button>
-      </div>
-      <div class="viewer" id="viewer">
-        <div class="media">
-          <figure id="input">
-            <img src="dorm/assets/dorm-photo.webp" alt="Dorm photograph with a desk, office chair and a bed under a window" width="736" height="981" loading="lazy" id="source-photo">
-            <figcaption class="tag"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg> <span id="input-title">Input photograph</span></figcaption>
-          </figure>
-          <div id="viewport">
-            <img src="dorm/assets/restored-26.webp" alt="Restored dorm viewed from an angle of 26 degrees" width="736" height="981" loading="lazy" id="poster">
-            <canvas tabindex="0" id="scene" hidden aria-label="3D Gaussian dorm scene. Drag or use the arrow keys to orbit. Use plus and minus to zoom or Home to reset."></canvas>
-            <span class="tag" id="original-tag"><svg class="ico" aria-hidden="true"><use href="#i-cube"></use></svg> <span id="stage-label">Restored room</span></span>
-            <span class="tag" id="edited-tag" hidden></span>
-            <div id="divider" role="slider" aria-label="Reveal the baseline scene" aria-valuemin="2" aria-valuemax="98" aria-valuenow="48" tabindex="0" hidden><span>‹ ›</span></div>
-            <div role="status" id="loading">Loading 3D scene…</div>
-            <div id="drag" hidden><svg class="ico" aria-hidden="true"><use href="#i-rotate"></use></svg> Drag to orbit</div>
-            <button id="expand" aria-label="Expand 3D view" title="Expand 3D view"><svg class="ico" aria-hidden="true"><use href="#i-full"></use></svg></button>
-            <div id="readout" hidden></div>
-          </div>
-        </div>
-        <div class="toolbar" aria-label="Viewer controls">
-          <div class="angles" role="group" aria-label="Orbit angle">
-            <button data-angle="-26">−26°</button><button data-angle="0">Front</button><button data-angle="26" aria-pressed="true">+26°</button>
-          </div>
-          <label class="focus"><svg class="ico" aria-hidden="true"><use href="#i-place"></use></svg> <select aria-label="Focus camera" id="focus">
-            <option value="room">Full room</option><option value="desk">Desk</option>
-            <option value="bed">Bed</option><option value="window">Window</option><option value="floor">Floor</option>
-          </select></label>
-          <button id="compare" aria-pressed="false" title="Compare the baseline and current stage from the same angle"><svg class="ico" aria-hidden="true"><use href="#i-compare"></use></svg> Compare</button>
-          <button id="reset" title="Reset camera" aria-label="Reset camera"><svg class="ico" aria-hidden="true"><use href="#i-reset"></use></svg></button>
-          <button id="shrink" hidden><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg> Exit</button>
-        </div>
-      </div>
-      <aside class="agent" aria-labelledby="scene-title">
-        <div class="story">
-          <h2 id="scene-title">Restore the dorm</h2>
-          <p id="story-intro">Start with one photo. Recover missing surfaces while keeping the furniture and belongings in place.</p>
-        </div>
-        <div class="trace">
-          <div class="trace-title"><h3 class="kicker">Agent workflow</h3><button id="play"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> <span>Replay</span></button></div>
-          <div class="steps" id="restore-steps">
-            <button data-step="0"><span>1</span>Initial SHARP scene</button>
-            <button data-step="1"><span>2</span>Smart Segment</button>
-            <button data-step="2"><span>3</span>Tripo object completion</button>
-            <button data-step="3" aria-pressed="true"><span>4</span>RGB-D background repair</button>
-          </div>
-          <div class="steps" id="edit-steps" hidden>
-            <button data-step="4"><span>1</span>Select the clothing</button>
-            <button data-step="5"><span>2</span>Remove the clothing</button>
-            <button data-step="6"><span>3</span>Repair the bedding</button>
-            <button data-step="7"><span>4</span>Place four new objects</button>
-          </div>
-          <p id="status" aria-live="polite">Turn toward the window to inspect the gaps beside the curtain.</p>
-        </div>
-        <div class="next">
-          <button id="next-phase"><span>Continue to redesign</span> <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
-          <button id="layers" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg> Layers</button>
-        </div>
-      </aside>
-      <div class="run"><p id="run-note">Drag to orbit, scroll to zoom or Shift-drag to pan. This demo replays a recorded run.</p>
-        <div class="run-links">
-          <a class="link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/tree/main/workflow">Run on your own photo <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a>
-          <a class="link" id="offline-link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip">Offline dorm demo <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a>
-        </div>
-      </div>
-      <dialog id="layer-dialog" aria-labelledby="layer-title">
-        <form method="dialog"><h2 id="layer-title">Scene layers</h2><button aria-label="Close layers"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
-        <p>Toggle additions to the room. Export saves the current stage and active layers as a quantized 3D Gaussian scene.</p>
-        <fieldset id="restore-controls"><legend>Original room</legend>
-          <label><input type="checkbox" id="restore-background" checked> RGB-D background and window</label>
-          <div id="restore-assets"></div><small>The original white lamp stays in place.</small>
-        </fieldset>
-        <fieldset id="edit-controls" hidden><legend>Redesign</legend>
-          <label><input type="checkbox" id="background" checked> Repaired bed surface</label>
-          <div id="asset-list"></div>
-        </fieldset>
-        <button type="button" id="export-ply">Export scene as PLY <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></button>
-        <p id="export-status" role="status"></p>
-      </dialog>
-    </section>
-
     <section class="wrap chapter" id="methods">
-      <p class="kicker">03 &nbsp; / &nbsp; Methods</p>
-      <div class="headline"><h2>Inside the <em>workflow</em></h2>
-        <p>A photo shows part of a chair and even less of the wall behind it. We use separate tools to reconstruct the chair, fill the gaps around it and edit the room.</p>
+      <p class="kicker">02 &nbsp; / &nbsp; How it works</p>
+      <div class="headline"><h2>A stroke in <em>3D</em></h2>
+        <p>One stroke identifies a whole chair. A second brush uses the depth at each contact point to place a 3D model on the surface.</p>
       </div>
       <div class="methods">
         <div class="method-list">
-          <div class="method"><h3><button aria-controls="method-0" aria-expanded="true" data-method="0"><span>01</span>Smart Segment<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
-          <div id="method-0" ><p>We sample three foreground points along the stroke and send them with the clean rendering to SAM. All three masks cover the points, so we keep the highest-scoring mask. We project Gaussian centers onto it, use depth to find visible seeds and run a 3D graph cut. In the dorm, Grounding DINO supplies the boxes.</p><div class="method-links"><a class="link" href="experiments.html#selection" >See the bench example <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a><a data-watch class="link" href="#watch-select"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg>Watch the stroke</a></div></div></div>
-          <div class="method"><h3><button aria-controls="method-1" aria-expanded="false" data-method="1"><span>02</span>Object completion<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
-          <div id="method-1" hidden><p>The editor can render a selection on a transparent background. For this chair, we used a separate hand-cut image from the original photo. GPT Image filled the upholstery behind the book. Tripo generated a 3D model. We used the selection’s depth and silhouette to fit the model before replacing the chair.</p><div class="method-links"><a class="link" href="experiments.html#room" >Try furniture replacement <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a><a data-watch class="link" href="#watch-fit"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg>Watch the fit</a></div></div></div>
-          <div class="method"><h3><button aria-controls="method-2" aria-expanded="false" data-method="2"><span>03</span>RGB-D repair<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
-          <div id="method-2" hidden><p>When the camera moves, gaps open around furniture and windows. FLUX estimates missing color, LDCM predicts depth and SHARP creates new Gaussians from both. We check visibility and depth before merging the patch.</p><a class="link" href="experiments.html#window" >Explore the window scene <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></div>
-          <div class="method"><h3><button aria-controls="method-3" aria-expanded="false" data-method="3"><span>04</span>Agent-assisted editing<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
-          <div id="method-3" hidden><p>A rule-based agent searches for objects in preset categories. It checks candidate fits, estimates support on the desk, bed and floor, and scores placements from three viewpoints. The second photo supplies the décor.</p><a class="link" href="?phase=edit#demo" id="edit-link">Replay the redesign <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></div>
-          <div class="method"><h3><button aria-controls="method-4" aria-expanded="false" data-method="4"><span>05</span>Gaussian painting<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
-          <div id="method-4" hidden><p>Artists can package 3D Gaussians as brushes with a custom pivot, orientation and spacing. As you draw, stamps follow the surface. On this scanned stump, 33 fungus stamps form the recorded edit. Try painting another layer yourself.</p><div class="method-links"><a class="link" href="experiments.html#stump" >Paint on the tree stump <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a><a data-watch class="link" href="#watch-paint"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg>Watch the flower brush</a></div></div></div>
+          <div class="method"><h3><button aria-controls="method-0" aria-expanded="true" data-method="0"><span>01</span>Select the chair<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
+            <div id="method-0" ><p>Three points on the stroke prompt the Segment Anything Model (SAM). Depth and a 3D graph cut isolate 59,387 Gaussians, leaving the book in the room.</p><div class="method-links"><a data-watch class="link" href="#watch-select">Watch the selection <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a></div></div>
+          </div>
+          <div class="method"><h3><button aria-controls="method-1" aria-expanded="false" data-method="1"><span>02</span>Fit the replacement<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
+            <div id="method-1" hidden><p>GPT Image fills the hidden fabric in a hand-cut reference. TripoSplat generates a chair. We fit its scale, rotation and position using depth. The silhouette IoU is 87.9% in the fitting view.</p><div class="method-links"><a data-watch class="link" href="#chair-view">Turn the chair <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a></div></div>
+          </div>
+          <div class="method"><h3><button aria-controls="method-2" aria-expanded="false" data-method="2"><span>03</span>Paint on a surface<svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button></h3>
+            <div id="method-2" hidden><p>We fit a plane to nearby Gaussians and orient each stamp along the surface normal. Paint flowers on cloth or grow fungi on bark, then orbit the scene.</p><div class="method-links"><a class="link" href="experiments.html#stump">Try the tree stump <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a></div></div>
+          </div>
         </div>
         <figure id="method-demo">
           <div id="method-screen"><img loading="lazy" alt="The brush stroke curves around the book on the armchair" src="assets/walkthrough/stroke.webp" id="sample"></div>
@@ -290,102 +203,15 @@
         </figure>
       </div>
     </section>
-    <section class="wrap chapter" id="results">
-      <p class="kicker">04 &nbsp; / &nbsp; Results &amp; limitations</p>
-      <div class="headline">
-        <h2>What stayed <em>the same?</em></h2>
-        <p>All 1,179,648 original Gaussians remain in the restored dorm. The mean absolute RGB change in well-covered parts of the front view was 0.0764% of the color range, measured against the initial SHARP render.</p>
-      </div>
-      <div class="coverage" id="room-study">
-        <div>
-          <h3>How much did we repair in each room?</h3>
-          <p>We rendered both versions from the same four extra angles. All three rooms had fewer gaps. At 22° to either side, the room boundaries still had missing surfaces.</p>
-          <a class="link" href="repair.html">Compare three rooms and highlight gaps <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a>
-        </div>
-        <div class="tables">
-          <table>
-            <caption>Pixels below 0.5 opacity across ±10° and ±22° views</caption>
-            <thead><tr><th scope="col">Room</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Drop</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Dorm</th><td>51,609</td><td>20,432</td><td>60.4%</td></tr>
-              <tr><th scope="row">Sunroom</th><td>17,090</td><td>13,689</td><td>19.9%</td></tr>
-              <tr><th scope="row">Bedroom</th><td>24,969</td><td>20,344</td><td>18.5%</td></tr>
-            </tbody>
-          </table>
-          <p class="note">These counts cover the full frame. The repairs used different camera angles and background methods for each room.</p>
-        </div>
-      </div>
-      <div class="decisions">
-        <div>
-          <h3>Four additions and one rejection</h3>
-          <p>We check silhouette overlap, depth and color before adding new surfaces. The white lamp’s silhouette overlap (IoU) was 45.6%, below our 60% threshold. Its color also differed, so we kept the original lamp.</p>
-          <p>The orange lamp in the redesign comes from the reference bedroom. It sits beside the original.</p>
-          <a class="link" href="dorm/assets/report.json" download>Download the run data <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a>
-        </div>
-        <div class="review">
-          <div id="candidates" role="group" aria-label="Inspect a generated candidate"></div>
-          <div class="candidate-pair">
-            <figure><img id="selection" loading="lazy" src="dorm/assets/restore-study_lamp-selection.webp" alt="White study lamp highlighted in green"><figcaption>3D selection</figcaption></figure>
-            <figure><img id="proposal" loading="lazy" src="dorm/assets/restore-study_lamp.webp" alt="Mismatched Tripo lamp"><figcaption>Tripo candidate</figcaption></figure>
-          </div>
-          <p id="verdict" aria-live="polite">Original retained · 45.6% silhouette IoU</p>
-        </div>
-      </div>
-      <div class="coverage">
-        <div><h3>How much of the view is filled?</h3>
-          <p>At +26°, the number of pixels with opacity below 0.5 fell from 40,380 to 59. The ±26° views guided the repair. Further out, gaps and stretched edges remain. The window also uses a projection of visible foliage.</p>
-          <p>For the redesign, we count only the area exposed by removing clothing. At the front, all 7,331 low-coverage pixels filled in before we added any cushions.</p>
-          <p class="note">These figures measure coverage. Verifying the shape and scale of hidden surfaces would require more photographs or measurements.</p>
-        </div>
-        <div class="tables">
-          <div class="switch" role="group" aria-label="Coverage experiment"><button data-table="restore" aria-pressed="true">Whole room</button><button data-table="edit">Exposed bedding</button></div>
-          <table id="restore-table"><caption>Low-coverage pixels across the whole frame</caption><thead><tr><th>Angle</th><th>SHARP</th><th>Restored</th></tr></thead><tbody></tbody></table>
-          <table id="edit-table" hidden><caption>Low-coverage pixels under the removed clothing</caption><thead><tr><th>Angle</th><th>Removed</th><th>Repaired</th><th>Furnished</th></tr></thead><tbody></tbody></table>
-        </div>
-      </div>
-      <div class="coverage chair-result" id="chair-coverage">
-        <div>
-          <p class="kicker">Living room &nbsp; / &nbsp; Single-chair test</p>
-          <h3>What happened under the chair?</h3>
-          <p>Replacing the chair exposed a gap where the selection included part of the background. A separate check from three virtual views restored 1,215 original Gaussians.</p>
-          <p>Across six other virtual views, the number of new gap pixels fell from <strong>13,264 to 1,253</strong>, a decrease of <strong>90.6%</strong>.</p>
-          <p class="note">We counted pixels where opacity fell from above 0.9 in the original to below 0.5. The hidden side of the chair still needs independent verification.</p>
-          <a class="link" href="assets/walkthrough/chair-coverage.json" download>Download per-view counts <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a>
-        </div>
-        <figure class="gap-study">
-          <div class="gap-cut" id="gap-cut">
-            <div><img loading="lazy" width="1600" height="900" src="assets/walkthrough/checked.webp" alt="The coverage check fills the dark opening at the base of the chair"></div>
-            <div class="gap-source"><img loading="lazy" width="1600" height="900" src="assets/walkthrough/applied.webp" alt="A dark gap under the left armchair after applying the replacement"></div>
-            <span class="gap-before">After Apply</span><span class="gap-after">After coverage check</span>
-            <span class="gap-divider" aria-hidden="true"><b>‹ ›</b></span>
-            <input id="gap-slider" type="range" min="0" max="100" value="72" aria-label="Reveal the gap before the coverage check" aria-describedby="gap-hint">
-          </div>
-          <figcaption class="note" id="gap-hint">Drag the divider across the base of the chair to compare the same camera view.</figcaption>
-        </figure>
-      </div>
-    </section>
-    <section class="wrap chapter" id="abstract">
-      <div><p class="kicker">05 &nbsp; / &nbsp; CS172 Final Project</p><h2>Abstract</h2><a class="link" href="abstract.md" download>Download abstract <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a></div>
-      <div class="prose">
-        <p>A single photograph can produce a convincing 3D Gaussian scene from the original viewpoint. When the camera moves, missing surfaces become visible. We study whether we can repair individual objects and their surroundings while preserving the original view.</p>
-        <p>Smart Segment uses a brush stroke or a detection box to prompt image segmentation. We project Gaussian centers onto the mask and refine the selection with a 3D graph cut. For an armchair, we use a hand-cut reference, fill the occluded upholstery with GPT Image and align a Tripo model using silhouette and depth. In three additional rooms, we retain the source Gaussians and add compatible object surfaces and RGB-D background patches.</p>
-        <p>Across four additional virtual views, low-coverage pixel counts fell by 60.4% in the dorm, 19.9% in the sunroom and 18.5% in the bedroom. All three rooms still had gaps at larger angles. Verifying the hidden geometry would require independent observations.</p>
-      </div>
-    </section>
-    <section class="wrap references" id="references">
-      <h2>Related work &amp; tools</h2>
+    <section class="wrap references" id="abstract" aria-label="Additional material">
+      <h2>Project notes</h2>
       <div>
-        <a href="https://arxiv.org/abs/2308.04079">3D Gaussian Splatting</a>
-        <a href="https://machinelearning.apple.com/research/sharp-monocular-view">SHARP</a>
-        <a href="https://github.com/IDEA-Research/GroundingDINO">Grounding DINO</a>
-        <a href="https://github.com/facebookresearch/segment-anything">Segment Anything</a>
-        <a href="https://arxiv.org/abs/2312.05284">SlimSAM</a>
-        <a href="https://arxiv.org/abs/2411.07555">GaussianCut</a>
-        <a href="https://developers.tripo3d.ai/en/docs/introduction">Tripo</a>
-        <a href="https://splatpainting.github.io/">Splat Painting</a>
-        <a href="https://github.com/playcanvas/supersplat">SuperSplat</a>
-        <a href="https://arxiv.org/abs/2502.12894">CAST</a>
-        <a href="https://xuqianren.github.io/Splagent/">Splagent</a>
+        <a href="abstract.md" download>Abstract ↓</a>
+        <a href="https://github.com/Eurusnvd/cs172-3dgs-editing/tree/main/workflow">Run on your photo</a>
+        <a href="experiments.html#method">Furniture fits</a>
+        <a href="dorm-view.html#demo">Dorm viewer</a>
+        <a href="repair.html">Room measurements</a>
+        <a href="https://github.com/Eurusnvd/cs172-3dgs-editing#references">References</a>
       </div>
     </section>
   </main>

@@ -18,7 +18,7 @@
             src: 'brush-workshop.mp4', lite: 'brush-workshop-540.mp4', cover: 'brush-cover.webp', id:'recording', hd:'1080p',
             title: 'Editor recording in SuperSplat and the web viewer',
             label: 'Play recording', heading: 'Living room  /  Editor walkthrough',
-            note: 'Silent screen recording with scripted pointer actions in SuperSplat and an earlier version of this viewer. We used a saved reference and a cached Tripo model, then shortened the alignment wait.',
+            note: 'Silent screen recording with scripted pointer actions in SuperSplat and an earlier version of this viewer. We used a saved reference and a cached TripoSplat model, then shortened the alignment wait.',
             chapters: [
                 [0, 'Select the chair', 'select'],
                 [7.22, 'Fit the replacement', 'fit'],
@@ -271,13 +271,6 @@
         if (drag && spin.hasPointerCapture(e.pointerId)) turn(drag.initial + (e.clientX - drag.x) * 160 / spin.clientWidth);
     };
     spin.onlostpointercapture = () => {drag = null;};
-
-    const gap = byId('gap-slider');
-    gap.oninput = () => {
-        byId('gap-cut').style.setProperty('--reveal', gap.value + '%');
-        gap.setAttribute('aria-valuetext', gap.value + ' percent before the coverage check');
-    };
-    gap.oninput();
 
     // Match the scene credits and the methods to the time codes in their respective cuts.
     const links = ['watch-select','watch-fit','watch-apply','watch-paint','watch-orbit'];

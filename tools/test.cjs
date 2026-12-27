@@ -83,7 +83,7 @@ for (const group of ['chair','fit','studio']) {
         assert.equal(atlas.toString('ascii',8,12), 'WEBP');
     }
 }
-for (const page of ['index.html','experiments.html','repair.html','palette.css']) {
+for (const page of ['index.html','dorm-view.html','experiments.html','repair.html','palette.css']) {
     const content = fs.readFileSync(path.join(root,page),'utf8');
     const references = content.matchAll(/(?:src=["']|href=["']|url\(["'])([^"']+)["']/g);
     for (const [,url] of references) {

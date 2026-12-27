@@ -205,8 +205,8 @@ async function start(){
             meta=await response.json();
         }
         setupLayers();
-        window.showResults(meta);
-        // Leave bandwidth and GPU memory for the recording until this scene is in view.
+
+        // Wait until the room is in view before initializing the renderer.
         if ('IntersectionObserver' in window) {
             await new Promise(resolve=>{
                 const enter=new IntersectionObserver(([entry])=>{
@@ -335,11 +335,6 @@ $('#play').onclick=()=>{
     advance();
 };
 
-$('#edit-link').onclick=e=>{
-    e.preventDefault();setPhase('edit');$('#demo').scrollIntoView();
-    if(ready)preset('room');
-    $('#play').click();
-};
 let pointer;
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{

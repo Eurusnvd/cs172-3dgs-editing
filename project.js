@@ -11,22 +11,10 @@ const samples=[
     ],
     [
         ['Photo cutout','assets/repair/chair-photo.png','We cut the chair out of the original photo by hand. The book hides part of the upholstery.'],
-        ['GPT Image','assets/repair/chair-image.png','GPT Image filled the missing fabric. This completed image went to Tripo.'],
-        ['Aligned','assets/walkthrough/model.jpg','We fitted the cached Tripo model to the original 3D selection. The silhouette IoU in this view was 87.9%.'],
+        ['GPT Image','assets/repair/chair-image.png','GPT Image filled the missing fabric. This completed image went to TripoSplat.'],
+        ['Aligned','assets/walkthrough/model.jpg','We fitted the TripoSplat model to the original 3D selection. The silhouette IoU in this view was 87.9%.'],
         ['Side view','assets/walkthrough/side.webp','At 90°, the outline shows the fitted model next to the visible surface. The hidden shape is an estimate.'],
         ['After Apply','assets/walkthrough/applied.webp','The book stays in place. A gap opens under the new chair.']
-    ],
-    [
-        ['Input','assets/scene-center-before.webp','Gaps appear around the window in the initial scene.'],
-        ['Color','assets/scene-rgb.webp','FLUX fills missing RGB values in the selected view.'],
-        ['Depth','assets/scene-depth.webp','Estimated depth keeps the new surfaces near the existing geometry.'],
-        ['Merged','assets/scene-center-after.webp','The fraction of low-coverage pixels falls from 15.96% to 0.02% at this camera.']
-    ],
-    [
-        ['Source','dorm/assets/dorm-detection.webp','Detected objects and supports in the destination room.'],
-        ['Reference','dorm/assets/reference-detection.webp','The detector uses preset categories to locate possible decorations.'],
-        ['Assets','dorm/assets/all-assets.webp','Tripo generated four 3D assets from the selected objects.'],
-        ['Placement','dorm/assets/furnished.webp','The desk supports the lamp, the bed supports the panda and flower, and the donut sits on the floor.']
     ],
     [
         ['Before','assets/fungus-tree-before.webp','The original scan contains 587,083 Gaussians.'],
@@ -65,7 +53,7 @@ function selectMethod(index){
         };
         frames.append(btn);
     }
-    frames.children[[0,3,3,2,3][index]].click();
+    frames.children[[0,3,3][index]].click();
 }
 all('[data-method]').forEach((btn,i)=>btn.onclick=()=>{
     if(btn.getAttribute('aria-expanded')==='true')return;
@@ -74,41 +62,4 @@ all('[data-method]').forEach((btn,i)=>btn.onclick=()=>{
 });
 selectMethod(0);
 small.addEventListener('change',placeExample);
-
-window.showResults=meta=>{
-    const format=x=>x.toLocaleString('en-US');
-    const choices=$('#candidates');
-    for(const obj of meta.restoration.objects){
-        const b=document.createElement('button');
-        b.textContent={chair:'Chair',pillow:'Pillow',study_lamp:'Lamp',bed:'Bed',desk:'Desk'}[obj.name];
-        b.onclick=()=>{
-            const file='dorm/assets/restore-'+obj.name;
-            $('#selection').src=file+'-selection.webp';
-            $('#selection').alt=b.textContent+' selection';
-            $('#proposal').src=file+'.webp';
-            $('#proposal').alt=b.textContent+' candidate';
-            const decision=obj.accepted?'Accepted hidden surfaces':'Original retained';
-            $('#verdict').textContent=decision+' · '+(100*obj.chosen.iou).toFixed(1)+'% silhouette IoU · '+(100*obj.chosen.depth_error).toFixed(2)+'% depth error';
-            for(const child of choices.children)child.setAttribute('aria-pressed',String(b===child));
-        };
-        choices.appendChild(b);
-    }
-    choices.children[2].click();
-    const fill=(name,rows,keys)=>{
-        const body=$('#'+name+'-table tbody');
-        for(const row of rows){
-            const tr=body.insertRow();
-            tr.insertCell().textContent=(row.angle>0?'+':'')+row.angle+'°';
-            for(const key of keys)tr.insertCell().textContent=format(row[key]);
-        }
-    };
-    fill('restore',meta.restoration.metrics,['sharp_low_alpha','restored_low_alpha']);
-    fill('edit',meta.coverage,['removed','filled','edited']);
-};
-all('[data-table]').forEach(b=>b.onclick=()=>{
-    for(const other of all('[data-table]')){
-        other.setAttribute('aria-pressed',String(other===b));
-        $('#'+other.dataset.table+'-table').hidden=other!==b;
-    }
-});
 })();

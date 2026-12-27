@@ -1,6 +1,6 @@
 # Beyond the First View
 
-**Object-Level Completion and Agent-Assisted Editing of 3D Gaussian Scenes**
+**Object Completion and Surface Painting in 3D Gaussian Scenes**
 
 CS172 Computer Vision I · Final Project
 
@@ -8,7 +8,9 @@ CS172 Computer Vision I · Final Project
 
 ## From brush to bloom
 
-The [38-second recording](assets/walkthrough/brush-workshop.mp4) follows a scripted pointer through SuperSplat and the web viewer. It uses a saved armchair reference and a cached Tripo model. We shortened the alignment wait. The [short film](https://eurusnvd.github.io/cs172-3dgs-editing/#film) adds sound and rendered scenes. Its gold particles mark 5,029 source Gaussians recovered in a separate three-object experiment.
+[Try the brush](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#paint). Drag across the cloth in Paint mode and switch to Orbit. In [Repair agent](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#room), raise the minimum overlap from 70% to 75% to keep the original table while replacing both chairs.
+
+The [38-second recording](assets/walkthrough/brush-workshop.mp4) follows a scripted pointer through SuperSplat and the web viewer. It uses a saved armchair reference and a cached TripoSplat model. We shortened the alignment wait. The [short film](https://eurusnvd.github.io/cs172-3dgs-editing/#film) adds sound and rendered scenes. Its gold particles mark 5,029 source Gaussians recovered in a separate three-object experiment.
 
 - [Turn the armchair](https://eurusnvd.github.io/cs172-3dgs-editing/#chair-view) to compare the selected surface with the aligned model. A single photograph cannot confirm the hidden shape.
 - [Inspect the chair base](https://eurusnvd.github.io/cs172-3dgs-editing/#chair-coverage) after replacement. The [six additional views](assets/walkthrough/chair-coverage.json) measure newly exposed gaps.
@@ -37,7 +39,7 @@ The second command can spend Tripo credits. It writes `final.ply` and `report.js
 
 Download **Beyond-the-First-View.zip** from [Releases](https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest), extract the entire folder and open **index.html** in desktop Chrome or Edge. You can disconnect from the internet. The release includes the three supporting scenes and both brush assets. GitHub’s automatic source archives need a local server.
 
-1. Turn the reconstructed dorm to +26°. Press **Compare** and drag the divider across the window. Both views use the same camera.
+1. Open **Dorm viewer** from Project notes. Turn the reconstructed dorm to +26°. Press **Compare** and drag the divider across the window. Both views use the same camera.
 2. Choose **Redesign** and press **Replay**. Pause at **Repair the bedding** to inspect the surface before the cushions arrive. The comparison now starts from the restored dorm.
 3. Open **Layers**, choose the objects you want and click **Export scene as PLY**. Share the exported scene or open it in a Gaussian splat editor. Allow up to 145 MB per export.
 4. Open **experiments.html** and select **Tree stump**. Choose **Paint**, draw on the bark, then switch to **Orbit** to inspect the brush marks.
@@ -88,7 +90,7 @@ Use `node tools/dorm.cjs --help` for layer names. The default tests check all si
 
 ## Supporting experiments
 
-- [Smart Segment](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#selection) shows the stroke, image mask and resulting 3D selection.
+- [Smart Segment](https://eurusnvd.github.io/cs172-3dgs-editing/#methods) shows the stroke, image mask and resulting 3D selection.
 - [Furniture replacement](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#room) compares candidate placements.
 - [RGB-D completion](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#window) fills gaps near a window.
 - [Gaussian painting](https://eurusnvd.github.io/cs172-3dgs-editing/experiments.html#stump) places custom brushes on a scanned tree stump.
@@ -100,3 +102,11 @@ Fork the repository, create a branch, and run `npm test` before submitting a pul
 From a source checkout, run `python tools/package.py` with Python 3.9+ to create `dist/Beyond-the-First-View.zip`. The packer checks scene lengths and ZIP integrity. It wraps each compressed binary as a local script so a file-based browser session can load each scene on demand.
 
 If the browser shows still frames, check WebGL 2, hardware acceleration and available memory. A managed browser may block local scripts. Use the loopback server or the published website in that case.
+
+
+## References
+
+- [3D Gaussian Splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/) and [Apple SHARP](https://machinelearning.apple.com/research/sharp-monocular-view) for view synthesis.
+- [Segment Anything](https://github.com/facebookresearch/segment-anything) and [GaussianCut](https://arxiv.org/abs/2411.07555) for selection.
+- [TripoSplat](https://www.tripo3d.ai/research/triposplat) generated the Gaussian chair used in the recorded example. The standalone workflow supports other backends.
+- [SuperSplat](https://github.com/playcanvas/supersplat), [Splat Painting](https://splatpainting.github.io/), [CAST](https://arxiv.org/abs/2502.12894) and [Splagent](https://xuqianren.github.io/Splagent/) for editing and related work.

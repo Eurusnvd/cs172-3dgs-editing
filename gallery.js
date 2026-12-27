@@ -20,6 +20,7 @@
     });
     matchMedia('(max-width:760px)').addEventListener('change', () => setMenu(false));
 
+    if (!hero) return;
     // Keep the chosen still until a deliberate step or swipe. Playback is always opt-in.
     const plates = [
         ['bloom', 'Tea in Bloom'],

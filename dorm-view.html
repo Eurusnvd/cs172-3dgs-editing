@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dorm viewer · Beyond the First View · CS172 Computer Vision I</title>
+  <meta name="description" content="Select a chair in a 3D Gaussian scene, inspect its missing side and paint flowers on the tablecloth with a 3D brush.">
+  <meta name="theme-color" content="#0c0e16">
+  <meta property="og:title" content="Beyond the First View">
+  <meta property="og:description" content="Brush over an armchair, turn to see the missing side and paint flowers on the tablecloth. An interactive study of 3D Gaussian scenes.">
+  <meta property="og:image" content="https://eurusnvd.github.io/cs172-3dgs-editing/assets/walkthrough/film-cover.webp">
+  <meta property="og:image:alt" content="Flowers growing from a tablecloth in the reconstructed living room">
+  <meta property="og:type" content="website">
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="palette.css?v=bloom1">
+  <link rel="stylesheet" href="project.css?v=bloom1">
+  <link rel="stylesheet" href="walkthrough.css?v=bloom2">
+  <link rel="stylesheet" href="gallery.css?v=bloom1">
+  <script src="gallery.js?v=brush3" defer></script>
+  <script src="dorm/renderer.js?v=release1" defer></script>
+  <script src="dorm/demo.js?v=brush3" defer></script>
+  <style>.site.wrap{position:relative;top:auto;left:auto;transform:none}.dorm-intro{margin-top:0;padding-top:44px}</style>
+</head>
+<body id="top">
+  <svg aria-hidden="true" width="0" height="0" class="sprites"><defs>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M5 9C-1 12 4 17 12 17s13-5 7-8M9 14l3 3-3 3"/><path d="M9 6c0-3 6-3 6 0v6H9z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M12 2v20M6 10l-1 2 1 2m12 0 1-2-1-2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 3 8"/></symbol>
+    <symbol id="i-place" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M9 9l7 3-3 1-1 3Z"/></symbol>
+  </defs></svg>
+  <a href="#demo" class="skip">Skip to the dorm</a>
+  <header class="site wrap">
+    <a class="brand" href="index.html"><img width="42" height="42" src="assets/mark.svg" alt="">CS172<span>Computer Vision I</span></a>
+    <button id="menu" hidden aria-expanded="false" aria-controls="navigation"><span>Menu</span><i></i></button>
+    <nav aria-label="Project" id="navigation">
+      <a href="index.html#walkthrough">Walkthrough</a>
+      <a href="index.html#methods">How it works</a>
+      <a href="experiments.html#room">Repair a room</a>
+      <a href="experiments.html#paint">3D brush</a>
+    </nav>
+    <a class="repo" href="https://github.com/Eurusnvd/cs172-3dgs-editing">GitHub <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a>
+  </header>
+  <main>
+    <div class="wrap dorm-intro"><p class="kicker">Additional experiment</p>
+      <h2>A dorm from <em>one photo</em></h2>
+      <a class="link" href="experiments.html#room">Explore the living room <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+    </div>
+    <section class="wrap demo" id="demo" aria-label="Interactive dorm reconstruction and redesign">
+      <div class="phases" role="group" aria-label="Dorm experiment">
+        <button data-phase="restore" aria-pressed="true"><span>01</span> Reconstruct</button>
+        <button data-phase="edit" aria-pressed="false"><span>02</span> Redesign</button>
+      </div>
+      <div class="viewer" id="viewer">
+        <div class="media">
+          <figure id="input">
+            <img src="dorm/assets/dorm-photo.webp" alt="Dorm photograph with a desk, office chair and a bed under a window" width="736" height="981" loading="lazy" id="source-photo">
+            <figcaption class="tag"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg> <span id="input-title">Input photograph</span></figcaption>
+          </figure>
+          <div id="viewport">
+            <img src="dorm/assets/restored-26.webp" alt="Restored dorm viewed from an angle of 26 degrees" width="736" height="981" loading="lazy" id="poster">
+            <canvas tabindex="0" id="scene" hidden aria-label="3D Gaussian dorm scene. Drag or use the arrow keys to orbit. Use plus and minus to zoom or Home to reset."></canvas>
+            <span class="tag" id="original-tag"><svg class="ico" aria-hidden="true"><use href="#i-cube"></use></svg> <span id="stage-label">Restored room</span></span>
+            <span class="tag" id="edited-tag" hidden></span>
+            <div id="divider" role="slider" aria-label="Reveal the baseline scene" aria-valuemin="2" aria-valuemax="98" aria-valuenow="48" tabindex="0" hidden><span>‹ ›</span></div>
+            <div role="status" id="loading">Loading 3D scene…</div>
+            <div id="drag" hidden><svg class="ico" aria-hidden="true"><use href="#i-rotate"></use></svg> Drag to orbit</div>
+            <button id="expand" aria-label="Expand 3D view" title="Expand 3D view"><svg class="ico" aria-hidden="true"><use href="#i-full"></use></svg></button>
+            <div id="readout" hidden></div>
+          </div>
+        </div>
+        <div class="toolbar" aria-label="Viewer controls">
+          <div class="angles" role="group" aria-label="Orbit angle">
+            <button data-angle="-26">−26°</button><button data-angle="0">Front</button><button data-angle="26" aria-pressed="true">+26°</button>
+          </div>
+          <label class="focus"><svg class="ico" aria-hidden="true"><use href="#i-place"></use></svg> <select aria-label="Focus camera" id="focus">
+            <option value="room">Full room</option><option value="desk">Desk</option>
+            <option value="bed">Bed</option><option value="window">Window</option><option value="floor">Floor</option>
+          </select></label>
+          <button id="compare" aria-pressed="false" title="Compare the baseline and current stage from the same angle"><svg class="ico" aria-hidden="true"><use href="#i-compare"></use></svg> Compare</button>
+          <button id="reset" title="Reset camera" aria-label="Reset camera"><svg class="ico" aria-hidden="true"><use href="#i-reset"></use></svg></button>
+          <button id="shrink" hidden><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg> Exit</button>
+        </div>
+      </div>
+      <aside class="agent" aria-labelledby="scene-title">
+        <div class="story">
+          <h2 id="scene-title">Restore the dorm</h2>
+          <p id="story-intro">Start with one photo. Recover missing surfaces while keeping the furniture and belongings in place.</p>
+        </div>
+        <div class="trace">
+          <div class="trace-title"><h3 class="kicker">Agent workflow</h3><button id="play"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg> <span>Replay</span></button></div>
+          <div class="steps" id="restore-steps">
+            <button data-step="0"><span>1</span>Initial SHARP scene</button>
+            <button data-step="1"><span>2</span>Smart Segment</button>
+            <button data-step="2"><span>3</span>Tripo object completion</button>
+            <button data-step="3" aria-pressed="true"><span>4</span>RGB-D background repair</button>
+          </div>
+          <div class="steps" id="edit-steps" hidden>
+            <button data-step="4"><span>1</span>Select the clothing</button>
+            <button data-step="5"><span>2</span>Remove the clothing</button>
+            <button data-step="6"><span>3</span>Repair the bedding</button>
+            <button data-step="7"><span>4</span>Place four new objects</button>
+          </div>
+          <p id="status" aria-live="polite">Turn toward the window to inspect the gaps beside the curtain.</p>
+        </div>
+        <div class="next">
+          <button id="next-phase"><span>Continue to redesign</span> <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+          <button id="layers" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg> Layers</button>
+        </div>
+      </aside>
+      <div class="run"><p id="run-note">Drag to orbit, scroll to zoom or Shift-drag to pan. This demo replays a recorded run.</p>
+        <div class="run-links">
+          <a class="link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/tree/main/workflow">Run on your own photo <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a>
+          <a class="link" id="offline-link" href="https://github.com/Eurusnvd/cs172-3dgs-editing/releases/latest/download/Beyond-the-First-View.zip">Offline dorm demo <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></a>
+        </div>
+      </div>
+      <dialog id="layer-dialog" aria-labelledby="layer-title">
+        <form method="dialog"><h2 id="layer-title">Scene layers</h2><button aria-label="Close layers"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
+        <p>Toggle additions to the room. Export saves the current stage and active layers as a quantized 3D Gaussian scene.</p>
+        <fieldset id="restore-controls"><legend>Original room</legend>
+          <label><input type="checkbox" id="restore-background" checked> RGB-D background and window</label>
+          <div id="restore-assets"></div><small>The original white lamp stays in place.</small>
+        </fieldset>
+        <fieldset id="edit-controls" hidden><legend>Redesign</legend>
+          <label><input type="checkbox" id="background" checked> Repaired bed surface</label>
+          <div id="asset-list"></div>
+        </fieldset>
+        <button type="button" id="export-ply">Export scene as PLY <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg></button>
+        <p id="export-status" role="status"></p>
+      </dialog>
+    </section>
+
+  </main>
+  <footer class="wrap"><a href="#top"><img src="assets/mark.svg" width="28" height="28" alt="">Beyond the First View</a><span>CS172 · Computer Vision I · December 2026</span></footer>
+</body>
+</html>

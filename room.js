@@ -30,18 +30,18 @@ const exampleLayer = document.querySelector('#example-toggle input');
 const sceneInfo = {
     room: {
         intro: document.querySelector('#scene-intro').textContent,
-        guide: 'Drag across the tablecloth to add flowers. Choose Orbit to inspect the brush marks from the side.',
+        guide: 'Click to add one flower or drag to paint a row.',
         detail: ['#results','Inspect the coverage check ↓'], tags:['SHARP','Repaired']
     },
     stump: {
         intro: 'Turn the scan through 360° to see where the fungi attach to the bark. Compare the original with 33 recorded stamps, or add your own.',
-        guide: 'Select Paint and drag across the bark. Choose Orbit to see the caps from the side. Hide the recorded strokes to work on the original scan.',
-        detail: ['#brush','How the brush was built ↓'], tags:['Scan','Painted']
+        guide: 'Select Paint and drag across the bark. Switch to Orbit to inspect the caps.',
+        detail: ['index.html#methods','How the brush works ↗'], tags:['Scan','Painted']
     },
     window: {
         intro: 'Look at the broken wall to the left of the window. Completed color and depth add new Gaussians in the gaps while retaining the original scene.',
         guide: 'Inspect the repaired wall, then place a flower on it. View the room from either side to check the surface and any remaining gaps.',
-        detail: ['#scene-completion','Inspect RGB-D completion ↓'], tags:['SHARP','Completed']
+        detail: ['index.html#methods','How the brush works ↗'], tags:['SHARP','Completed']
     }
 };
 let activeScene='room', painting=false, shape='flower', marks=0;
@@ -383,7 +383,7 @@ function sceneIntro() {
     heading.replaceChildren(first+' ',emphasis);
     document.title=title+' · Beyond the First View';
     document.querySelector('#scene-intro').textContent=onCloth ?
-        'Draw on the tablecloth or replay the eight flowers from the recording. Turn the room to see how each flower follows the folds.' : sceneInfo[activeScene].intro;
+        'Draw on the tablecloth, then switch to Orbit to see the flowers from the side.' : sceneInfo[activeScene].intro;
 }
 
 function setPen(enabled) {
